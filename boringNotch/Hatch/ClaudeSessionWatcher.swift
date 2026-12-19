@@ -7,7 +7,7 @@
 //  Hatch watches that folder with a kernel file event (no polling)
 //  and shows a pill in the notch.
 //
-//  Hook setup lives in scripts/hatch-claude-hook.sh and the README.
+//  Set up with scripts/install-claude-hook.sh (see INSTALL.md).
 //
 
 import Darwin
