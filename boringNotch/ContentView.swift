@@ -367,8 +367,8 @@ struct ContentView: View {
                         StatsView()
                     case .clipboard:
                         ClipboardView()
-                    case .batteries:
-                        BatteriesView()
+                    case .reminders:
+                        RemindersView()
                     }
                 }
                 .transition(
