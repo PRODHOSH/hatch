@@ -15,95 +15,94 @@
 </p>
 
 <p align="center">
-  <img src="docs/screenshots/demo.gif" width="80%" alt="Hatch in use: Money Trees on Home, Calendar, Focus, Status, EarPods and Realme buds connecting, and the Sound HUD">
+  <img src="docs/screenshots/demo.gif" width="720" alt="Hatch in use: Money Trees on Home, Calendar, Focus, Status, EarPods and Realme buds connecting, and the Sound HUD">
 </p>
 
 <p align="center">
-  <img src="docs/screenshots/home.png" width="80%" alt="Home: Money Trees playing, big album art, a bar you can drag, shuffle and controls">
-</p>
-
-<p align="center">
-  <img src="docs/screenshots/hud.png" width="80%" alt="Volume and brightness beside the notch: icon, name and a slim level bar">
-</p>
-
-<p align="center">
-  <img src="docs/screenshots/connect.gif" width="49%" alt="AirPods connecting: the earbuds swing in with their battery">
-  <img src="docs/screenshots/two-players.png" width="49%" alt="Two players at once: Spotify and YouTube, each with its own play and pause">
-  <img src="docs/screenshots/calendar.png" width="49%" alt="Calendar tab: the day's reminders and events next to a month grid">
-  <img src="docs/screenshots/status.png" width="49%" alt="Status tab: battery rings, CPU graph and memory bar">
-  <img src="docs/screenshots/focus.png" width="49%" alt="Focus tab: Focus or Break with one-tap lengths">
-  <img src="docs/screenshots/pills.png" width="49%" alt="Closed notch: timer, AirPods battery, screenshot copied, recording">
+  <a href="https://github.com/PRODHOSH/hatch/releases/latest"><b>Download</b></a> &nbsp;·&nbsp;
+  <a href="INSTALL.md"><b>How to install</b></a> &nbsp;·&nbsp;
+  <a href="#features">Features</a> &nbsp;·&nbsp;
+  <a href="#battery">Battery</a>
 </p>
 
 ## Why
 
-Apps that do this well, like Droppy and Alcove, cost money. The free ones I tried kept my Mac awake doing nothing. I wanted the bits I actually use every day (my music, my calendar, a focus timer, my AirPods' battery) without paying for it in money or in battery. So I built Hatch for myself, and it's free for you too.
+Apps that do this well, like Droppy and Alcove, cost money. The free ones I tried kept my Mac awake doing nothing. I wanted the bits I use every day (my music, my calendar, a focus timer, my earbuds' battery) without paying for it in money or in battery. So I built Hatch for myself, and it's free for you too.
 
 ## Features
 
-| | |
-|---|---|
-| **Now playing** | Spotify or YouTube in Chrome, with big album art, a bar you can drag, shuffle and controls. If both are going, you get both, each with its own play/pause. One you haven't touched for two minutes steps aside. |
-| **Calendar** | The day's events and reminders beside a month grid. Tick reminders off; click one to see it in full or open it in Reminders. |
-| **Focus** | One tap starts a 5, 15, 25, 45 or 60 minute timer. The countdown sits beside the notch. |
-| **Status** | Mac and earbud battery, CPU and memory, measured only while you look. |
-| **Earphones** | AirPods or any Bluetooth buds swing in as a 3D model with their battery. Wired EarPods get their own animation. |
-| **Screenshot & record** | One click each. Both land on your clipboard, ready to paste. |
-| **HUDs** | Volume and brightness as a slim bar beside the notch instead of the system overlay. |
-| **Claude Code** | See when a session is working, done, or waiting on you. |
-| **Cleaner** | Remove an app with its leftovers, or clear caches. Everything goes to the Bin. |
+Move the pointer to the notch to open Hatch. Tabs on the left (**Home**, **Calendar**, **Focus**, **Status**), quick buttons on the right (screenshot, record, keep awake). When it's closed, small pills beside the notch tell you what's going on.
 
-Everything shown in the closed notch uses the same small size, so nothing jumps around.
+<table>
+<tr>
+<td><h3>Now playing</h3>Spotify or YouTube in Chrome. Big album art, a bar you can drag to any point, time left, shuffle, and the output switcher for AirPods or speakers.</td>
+<td width="55%"><img src="docs/screenshots/home.png" alt="Home: Money Trees playing with big album art, a bar you can drag, shuffle and controls"></td>
+</tr>
+<tr>
+<td><h3>Two players at once</h3>Spotify and a YouTube video both going? You get both, each with its own play and pause. One you haven't touched for two minutes steps aside.</td>
+<td width="55%"><img src="docs/screenshots/two-players.png" alt="Two players at once: Spotify and YouTube, each with its own play and pause"></td>
+</tr>
+<tr>
+<td><h3>Volume and brightness</h3>A slim bar beside the notch instead of the big overlay in the middle of your screen. Needs Accessibility (<a href="INSTALL.md#4-turn-on-the-volume-and-brightness-hud">how</a>).</td>
+<td width="55%"><img src="docs/screenshots/hud.png" alt="Volume beside the notch: speaker icon, Sound, and a slim level bar"></td>
+</tr>
+<tr>
+<td><h3>Earbuds</h3>AirPods or any Bluetooth buds swing in with their battery when they connect. Wired EarPods get their own icon.</td>
+<td width="55%"><img src="docs/screenshots/connect.gif" alt="Earbuds connecting: the 3D earbuds swing in with their battery"></td>
+</tr>
+<tr>
+<td><h3>Calendar</h3>Today's events and reminders beside the month. Tick reminders off, click one to read it in full, or tap a date to look ahead.</td>
+<td width="55%"><img src="docs/screenshots/calendar.png" alt="Calendar: today's reminders and events next to a month grid"></td>
+</tr>
+<tr>
+<td><h3>Focus timer</h3>Pick Focus or Break and tap a length. The countdown sits beside the notch while you work, and a chime tells you when it's done.</td>
+<td width="55%"><img src="docs/screenshots/focus.png" alt="Focus: Focus or Break, with one-tap lengths"></td>
+</tr>
+<tr>
+<td><h3>Status</h3>Mac and earbud battery, CPU and memory. Measured only while this tab is open.</td>
+<td width="55%"><img src="docs/screenshots/status.png" alt="Status: battery rings, CPU graph and memory bar"></td>
+</tr>
+<tr>
+<td><h3>Little pills</h3>The timer, your earbuds, a screenshot copied to the clipboard, a recording in progress. All the same small size, so nothing jumps around.</td>
+<td width="55%"><img src="docs/screenshots/pills.png" alt="Closed notch pills: focus timer, AirPods battery, screenshot copied, recording"></td>
+</tr>
+</table>
+
+Also:
+
+- **Screenshot and record.** One click each, and both land on your clipboard ready to paste.
+- **Claude Code.** See when a session is working, needs you, or is done. [Set it up](INSTALL.md#6-claude-code-optional) with one command.
+- **Keep awake.** The cup button stops your Mac from sleeping until you click it again.
+- **Cleaner.** In Settings: remove an app with its leftovers, or clear caches. Everything goes to the Bin, never deleted outright.
 
 ## Install
 
-1. Download **Hatch.zip** from [Releases](https://github.com/PRODHOSH/hatch/releases/latest) and drag **Hatch** into Applications.
-2. The first time, right-click Hatch and choose **Open**. It isn't notarized by Apple, so macOS asks once.
-
-Prefer to build it? Open `boringNotch.xcodeproj` in Xcode, pick your Apple ID under **Signing & Capabilities** for both targets, and press **⌘R**.
-
-## Permissions
-
-Hatch asks only when a feature needs it. Each one is in **System Settings → Privacy & Security**:
-
-| Feature | Setting | What to do |
-|---|---|---|
-| Volume & brightness HUD | **Accessibility** | Hatch asks on first launch. Choose **Open System Settings** in the prompt, switch **Hatch** on, then reopen Hatch. |
-| Screen recording | **Screen & System Audio Recording** | Switch Hatch on. |
-| Calendar | **Calendars** and **Reminders** | Allow full access. |
-
-Accessibility lets Hatch notice the volume and brightness keys. It doesn't read what you type. Recent macOS has no **+** button on that page: an app only appears there after it asks. If Hatch isn't listed, open Settings from Hatch's menu bar icon, go to **HUDs** and click **Allow…**. If you build Hatch yourself without a paid developer account, macOS forgets these permissions on every rebuild, so switch it on again.
+[**Download Hatch.zip**](https://github.com/PRODHOSH/hatch/releases/latest), drag it into Applications, and follow the [install guide](INSTALL.md). It walks through opening it the first time, the permissions, and Claude Code, step by step.
 
 ## Battery
 
 When nothing is happening, Hatch does nothing: **0% CPU and no wake-ups at idle.**
 
-Most notch apps lose battery the same way: they poll. A timer fires every second to ask "is music playing? did earbuds connect? what's the CPU?", and each tick wakes the processor even when the answer hasn't changed. Boring Notch also had idle animations that started repeating timers and never stopped them, so the app stayed busy with the notch closed.
+Most notch apps lose battery the same way: they poll. A timer fires every second to ask "is music playing? did earbuds connect? what's the CPU?", and each tick wakes the processor even when nothing changed. Boring Notch also had idle animations that started repeating timers and never stopped them, so the app stayed busy with the notch closed.
 
 Hatch only reacts:
 
-- **Events, not polling.** Spotify, Now Playing, audio output changes and Claude Code all tell Hatch when something changes. Between events there's nothing running.
-- **Only while you look.** CPU and memory are sampled while the Status tab is open, and stop the moment you close it.
+- **Events, not polling.** Spotify, Now Playing, audio output and Claude Code tell Hatch when something changes. Between events nothing runs.
+- **Only while you look.** CPU and memory are sampled while the Status tab is open, and stop when you close it.
 - **Timers are one date.** The focus timer stores when it ends. The countdown is drawn only while it's on screen.
-- **Animations stop.** The earbud model and the progress bar render while they move, then go still. The equaliser pauses with the music.
+- **Animations stop.** The earbud model and the progress bar draw while they move, then go still.
 - **Heavy work is lazy.** Bluetooth battery is read once when a device connects, not on a loop.
 
-## Claude Code
+## Privacy
 
-Add the hook to `~/.claude/settings.json` (use the full path to your clone):
+Hatch has no account, no analytics and no tracking. The only things it fetches from the internet are album art and song lyrics (the song title and artist go to [lrclib.net](https://lrclib.net)). Your calendar, reminders, clipboard and recordings stay on your Mac.
 
-```json
-{
-  "hooks": {
-    "UserPromptSubmit": [{ "hooks": [{ "type": "command", "command": "/path/to/hatch/scripts/hatch-claude-hook.sh working" }] }],
-    "Notification":     [{ "hooks": [{ "type": "command", "command": "/path/to/hatch/scripts/hatch-claude-hook.sh waiting" }] }],
-    "Stop":             [{ "hooks": [{ "type": "command", "command": "/path/to/hatch/scripts/hatch-claude-hook.sh done" }] }]
-  }
-}
-```
+## Build it yourself
+
+Open `boringNotch.xcodeproj` in a recent Xcode, pick your Apple ID under **Signing & Capabilities** for both targets, and press **⌘R**.
 
 ## Credits
 
-Hatch is a fork of [Boring Notch](https://github.com/TheBoredTeam/boring.notch) by TheBoredTeam. The notch window, music and HUDs are their work. Hatch's own code lives in [`boringNotch/Hatch`](boringNotch/Hatch); the project keeps upstream's names so fixes merge cleanly.
+Hatch is a fork of [Boring Notch](https://github.com/TheBoredTeam/boring.notch) by TheBoredTeam. The notch window, music and HUD plumbing are their work. Hatch's own code lives in [`boringNotch/Hatch`](boringNotch/Hatch); the project keeps upstream's names so fixes merge cleanly.
 
 GPL-3.0, like Boring Notch. See [LICENSE](LICENSE).
