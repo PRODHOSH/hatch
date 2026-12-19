@@ -106,7 +106,7 @@ final class FocusManager: ObservableObject {
             HatchActivity(symbol: finished == .focus ? "checkmark.circle.fill" : "cup.and.saucer.fill",
                           tint: finished == .focus ? .orange : .green,
                           title: finished == .focus ? "Focus done" : "Break over",
-                          detail: finished == .focus ? "Take a break" : "Back to it"),
+                          detail: "Done"),
             for: 4
         )
         setMode(finished == .focus ? .rest : .focus)
