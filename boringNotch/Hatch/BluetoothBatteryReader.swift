@@ -21,6 +21,11 @@ struct BluetoothBattery: Identifiable, Equatable {
     let left: Int?
     let right: Int?
     let caseLevel: Int?
+    /// Set when the device isn't reporting right now and the levels are the
+    /// last ones it did report (macOS only gets earbud battery now and then).
+    var reportedAt: Date? = nil
+
+    var isStale: Bool { reportedAt != nil }
 
     /// Single number to show: the main level, else the lower earbud.
     var level: Int? {
@@ -64,8 +69,8 @@ enum BluetoothBatteryReader {
             log.error("Helper returned no Bluetooth data")
             return []
         }
-        let devices = parse(data)
-        log.info("Read \(devices.count) connected Bluetooth device(s)")
+        let devices = parse(data).map(fillFromMemory)
+        log.info("Read \(devices.count) connected Bluetooth device(s), \(devices.filter { $0.level != nil }.count) with battery")
         return devices
     }
 
@@ -91,6 +96,30 @@ enum BluetoothBatteryReader {
             }
         }
         return result
+    }
+
+    // MARK: - Last known levels
+
+    private struct Remembered: Codable {
+        let main: Int?, left: Int?, right: Int?, caseLevel: Int?
+        let at: Date
+    }
+
+    private static let memoryKey = "hatchBluetoothBatteryMemory"
+
+    /// Fresh reading: remember it. No reading: fall back to the last one from
+    /// the past day, marked with when it was taken.
+    private static func fillFromMemory(_ d: BluetoothBattery) -> BluetoothBattery {
+        var memory = (UserDefaults.standard.data(forKey: memoryKey))
+            .flatMap { try? JSONDecoder().decode([String: Remembered].self, from: $0) } ?? [:]
+        if d.level != nil {
+            memory[d.id] = Remembered(main: d.main, left: d.left, right: d.right, caseLevel: d.caseLevel, at: Date())
+            if let data = try? JSONEncoder().encode(memory) { UserDefaults.standard.set(data, forKey: memoryKey) }
+            return d
+        }
+        guard let r = memory[d.id], Date().timeIntervalSince(r.at) < 86_400 else { return d }
+        return BluetoothBattery(name: d.name, address: d.address, minorType: d.minorType,
+                                main: r.main, left: r.left, right: r.right, caseLevel: r.caseLevel, reportedAt: r.at)
     }
 
     private static func percent(_ value: Any?) -> Int? {
