@@ -14,7 +14,7 @@
   <img src="https://img.shields.io/badge/idle%20CPU-0%25-2ea043" alt="0% CPU at idle">
 </p>
 
-Hatch turns the notch into a small Dynamic Island: what's playing, what's next on your calendar, what you just copied, and whether Claude Code is waiting on you. It's free, it's open, and it leaves your battery alone when nothing is happening.
+Hatch turns the notch into a small Dynamic Island: what's playing, what's next on your calendar, how charged your earbuds are, and whether Claude Code is waiting on you. It's free, it's open, and it leaves your battery alone when nothing is happening.
 
 I made it because the polished notch apps cost money and the free one I tried drained my battery over a full day of college. Hatch is a fork of [Boring Notch](https://github.com/TheBoredTeam/boring.notch) with the parts I actually use pushed further.
 
@@ -24,19 +24,19 @@ I made it because the polished notch apps cost money and the free one I tried dr
 
 **Calendar and Reminders.** Today's events and reminders, one hover away.
 
-**Clipboard.** The last 25 things you copied. Click one to copy it again. It lives in memory only and skips anything a password manager marks as secret.
+**Clipboard (off by default).** Turn it on in Settings → Clipboard and you get a tab with the last 25 things you copied, each with a copy button. It lives in memory only, skips anything a password manager marks as secret, and stops completely when switched off.
 
-**Stats.** CPU, GPU, RAM, disk, battery and network speed. It only measures while the tab is open.
+**Stats.** CPU, GPU, memory, disk and network speed in six small cards. It only measures while the tab is open.
+
+**Batteries.** Your Mac and every connected Bluetooth device (earbuds, headphones, mice, keyboards) as a row of rings. Earbuds that report each side show left, right and case. iPhone isn't there: macOS gives apps no way to read it.
 
 **Caffeinate.** The cup in the header keeps your Mac awake, like `caffeinate -di`, without opening Terminal. Click it again to let the Mac sleep.
 
 **Claude Code.** A pill tells you when a session starts working, needs your permission, or finishes. Setup is below.
 
-**Earphones.** Plug in EarPods, wired or USB-C, or connect Bluetooth earbuds, and the notch tells you where the sound is going.
+**Earphones.** Connect Bluetooth earbuds and the notch drops into a card with a 3D pair spinning in and the battery filling up, for any brand, not just AirPods. Want your own animation? Put a square clip with a black background at `~/.hatch/earbuds.mp4` and Hatch plays that instead. Wired EarPods and USB-C get a smaller pill.
 
 **HUDs.** Volume, brightness and keyboard backlight, drawn in the notch instead of the stock overlay.
-
-**Shelf and AirDrop.** Drop files on the notch, drag them out later, or AirDrop them from there.
 
 ## Battery
 
@@ -45,8 +45,8 @@ If nothing is happening, Hatch does nothing. Measured on an M5 Pro MacBook Pro: 
 What keeps it there:
 
 - Earphones and Claude Code ride on system events (CoreAudio listeners, a kernel file watch). Nothing polls.
-- Stats sample every 2 seconds, and only while the Stats tab is open.
-- The clipboard check is one integer read a second, which macOS batches with its own wake-ups.
+- Stats sample every 2 seconds, and only while the Stats tab is open. Bluetooth batteries are read when a device connects and once a minute while the Batteries tab is open.
+- When it's on, the clipboard check is one integer read a second, which macOS batches with its own wake-ups. When it's off, nothing runs.
 - Caffeinate is a power assertion. Off means nothing runs.
 - A fix over upstream: the idle face animation started a new repeating timer every time it appeared and never stopped any of them.
 
@@ -113,7 +113,7 @@ The Xcode project and source folder keep Boring Notch's names (`boringNotch`) on
 
 ## Credits
 
-Hatch stands on [Boring Notch](https://github.com/TheBoredTeam/boring.notch) by TheBoredTeam and its contributors: the notch window, animations, music, calendar, shelf and HUDs are their work. [Atoll](https://github.com/Ebullioscopic/Atoll) was the reference for which extras were worth adding. The icon is a clay egg with its lid hinged open and the notch peeking out.
+Hatch stands on [Boring Notch](https://github.com/TheBoredTeam/boring.notch) by TheBoredTeam and its contributors: the notch window, animations, music, calendar and HUDs are their work. Hatch leaves out their shelf. [Atoll](https://github.com/Ebullioscopic/Atoll) was the reference for which extras were worth adding. The icon is a clay egg with its lid hinged open and the notch peeking out.
 
 ## License
 

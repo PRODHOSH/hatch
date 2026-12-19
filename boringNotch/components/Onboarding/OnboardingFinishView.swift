@@ -16,16 +16,18 @@ struct OnboardingFinishView: View {
         VStack(spacing: 20) {
             Spacer()
 
-            Image(systemName: "sparkles")
-                .font(.system(size: 60))
-                .foregroundColor(.effectiveAccent)
-                .padding()
+            Image("HatchLogo")
+                .resizable()
+                .interpolation(.high)
+                .aspectRatio(contentMode: .fit)
+                .frame(width: 96, height: 96)
+                .shadow(color: .black.opacity(0.25), radius: 14, y: 8)
+                .padding(.bottom, 4)
 
-            Text("You're All Set!")
-                .font(.largeTitle)
-                .fontWeight(.bold)
+            Text("You're all set")
+                .font(.system(size: 26, weight: .bold))
 
-            Text("You can now enjoy the app. If you want to tweak things further, you can always visit the settings.")
+            Text("Hover over the notch to open Hatch. Everything else lives in Settings.")
                 .font(.body)
                 .foregroundColor(.secondary)
                 .multilineTextAlignment(.center)
