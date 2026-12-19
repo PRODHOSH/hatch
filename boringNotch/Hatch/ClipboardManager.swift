@@ -50,6 +50,7 @@ final class ClipboardManager: ObservableObject {
     func stop() {
         timer?.invalidate()
         timer = nil
+        items.removeAll()   // turning it off forgets what was copied
     }
 
     func copy(_ item: Item) {
