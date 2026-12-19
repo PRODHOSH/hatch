@@ -30,7 +30,7 @@ I made it because the polished notch apps cost money and the free one I tried dr
 
 **Calendar.** The picked day's reminders and events on the left, the month on the right. Click any date to jump to it; today also lists overdue reminders. Tick a reminder off and it fills, strikes through and slides away, synced to your iPhone.
 
-**Focus.** A Pomodoro timer. Pick Focus or Break, scrub the time tape to anything from a minute to eight hours, add a title if you like and start. The closed notch shows a small ring and the countdown; a chime plays when it's done.
+**Focus.** A one-tap Pomodoro timer. Pick Focus or Break, tap 5, 15, 25, 45 minutes or an hour, and it starts. A ring counts down in the middle, the closed notch shows the time, and a chime plays when it's done.
 
 **Screenshot and record.** Two buttons in the open notch. Screenshot brings up Apple's crosshair (drag an area, Space for a window) and copies the picture. Record captures the screen until you tap stop, shows a red timer in the notch meanwhile, saves to Movies/Hatch and copies the file so you can paste it anywhere. macOS asks for Screen Recording once.
 

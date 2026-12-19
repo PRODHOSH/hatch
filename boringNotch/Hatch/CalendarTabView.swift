@@ -347,7 +347,11 @@ private struct DayList: View {
                     }
                 }
                 .frame(maxWidth: .infinity, alignment: .leading)
+                .padding(.bottom, 10)
             }
+            // Fade the last row out instead of cutting it off.
+            .mask(LinearGradient(stops: [.init(color: .black, location: 0), .init(color: .black, location: 0.86),
+                                         .init(color: .clear, location: 1)], startPoint: .top, endPoint: .bottom))
             .animation(StatusStyle.spring, value: items.map(\.id))
             .animation(StatusStyle.spring, value: overdue.map(\.id))
         }
@@ -481,7 +485,7 @@ private struct ReminderRowShell: View {
                     .lineLimit(1)
             }
         }
-        .padding(.vertical, 6)
+        .padding(.vertical, 5)
         .padding(.horizontal, 7)
         .background(RoundedRectangle(cornerRadius: rowRadius, style: .continuous).fill(Color.white.opacity(0.07)))
         .animation(.spring(response: 0.3, dampingFraction: 0.8), value: on)

@@ -92,17 +92,15 @@ private struct BigNumber: View {
     let value: Double   // 0...1
 
     var body: some View {
-        HStack(alignment: .firstTextBaseline, spacing: 1) {
-            Text("\(Int((value * 100).rounded()))")
-                .font(.system(size: 26, weight: .semibold, design: .rounded))
-                .monospacedDigit()
-                .contentTransition(.numericText(value: value))
-                .animation(StatusStyle.spring, value: value)
-            Text("%")
-                .font(.system(size: 13, weight: .semibold, design: .rounded))
-                .foregroundStyle(StatusStyle.secondary)
-        }
-        .foregroundStyle(.white)
+        (Text("\(Int((value * 100).rounded()))")
+            .font(.system(size: 26, weight: .semibold, design: .rounded))
+            .foregroundColor(.white)
+         + Text("%")
+            .font(.system(size: 13, weight: .semibold, design: .rounded))
+            .foregroundColor(StatusStyle.secondary))
+            .monospacedDigit()
+            .contentTransition(.numericText(value: value))
+            .animation(StatusStyle.spring, value: value)
     }
 }
 
@@ -110,10 +108,12 @@ private struct Caption: View {
     let text: String
     var body: some View {
         Text(text)
-            .font(.system(size: 11, weight: .medium))
+            .font(.system(size: 10.5, weight: .medium))
             .monospacedDigit()
             .foregroundStyle(StatusStyle.secondary)
             .lineLimit(1)
+            .minimumScaleFactor(0.8)
+            .layoutPriority(1)
     }
 }
 
