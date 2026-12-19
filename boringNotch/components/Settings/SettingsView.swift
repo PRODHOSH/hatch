@@ -51,6 +51,9 @@ struct SettingsView: View {
                 NavigationLink(value: "Clipboard") {
                     Label("Clipboard", systemImage: "doc.on.clipboard")
                 }
+                NavigationLink(value: "Cleaner") {
+                    Label("Cleaner", systemImage: "trash")
+                }
                 NavigationLink(value: "Shortcuts") {
                     Label("Shortcuts", systemImage: "keyboard")
                 }
@@ -85,6 +88,8 @@ struct SettingsView: View {
                     Charge()
                 case "Clipboard":
                     ClipboardSettings()
+                case "Cleaner":
+                    CleanerSettings()
                 case "Shortcuts":
                     Shortcuts()
                 case "Extensions":
@@ -700,9 +705,9 @@ struct Media: View {
     // Only show controller options that are available on this macOS version
     private var availableMediaControllers: [MediaControllerType] {
         if MusicManager.shared.isNowPlayingDeprecated {
-            return MediaControllerType.allCases.filter { $0 != .nowPlaying }
+            return MediaControllerType.hatchChoices.filter { $0 != .nowPlaying }
         } else {
-            return MediaControllerType.allCases
+            return MediaControllerType.hatchChoices
         }
     }
 }

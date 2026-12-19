@@ -287,6 +287,7 @@ class AppDelegate: NSObject, NSApplicationDelegate {
             }
         }
         AudioOutputWatcher.shared.start()
+        CallWatcher.shared.start()
         ClaudeSessionWatcher.shared.start()
 
         NotificationCenter.default.addObserver(

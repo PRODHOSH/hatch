@@ -26,15 +26,19 @@ I made it because the polished notch apps cost money and the free one I tried dr
 
 **Clipboard (off by default).** Turn it on in Settings → Clipboard and you get a tab with the last 25 things you copied, each with a copy button. It lives in memory only, skips anything a password manager marks as secret, and stops completely when switched off.
 
-**Stats.** CPU, GPU, memory, disk and network speed in six small cards. It only measures while the tab is open.
+**Stats.** A CPU card with a rolling dot graph of the last minute, and a memory card with used, available, pressure and peak. It only measures while the tab is open.
 
-**Batteries.** Your Mac and every connected Bluetooth device (earbuds, headphones, mice, keyboards) as a row of rings. Earbuds that report each side show left, right and case. iPhone isn't there: macOS gives apps no way to read it.
+**Batteries.** Your Mac and every connected Bluetooth device (earbuds, headphones, mice, keyboards) as a row of rings. Earbuds that report each side show left, right and case. Buds that only report now and then show their last level and when it was read. iPhone isn't there: macOS gives apps no way to read it.
 
 **Caffeinate.** The cup in the header keeps your Mac awake, like `caffeinate -di`, without opening Terminal. Click it again to let the Mac sleep.
 
 **Claude Code.** A pill tells you when a session starts working, needs your permission, or finishes. Setup is below.
 
-**Earphones.** Connect Bluetooth earbuds and the notch drops into a card with a 3D pair spinning in and the battery filling up, for any brand, not just AirPods. Want your own animation? Put a square clip with a black background at `~/.hatch/earbuds.mp4` and Hatch plays that instead. Wired EarPods and USB-C get a smaller pill.
+**Calls.** While you're on a call in FaceTime (which also carries your iPhone calls), Zoom, Teams, WhatsApp, Discord or Slack, the notch shows a green pill with a running timer, and how long it lasted when you hang up.
+
+**Cleaner.** Settings → Cleaner removes an app together with the files it leaves behind in your Library, or clears big caches and logs. You review the list first, and everything goes to the Bin, never straight to deletion. Apple's apps and system folders are off limits.
+
+**Earphones.** Connect Bluetooth earbuds and the notch drops into a card with a 3D pair spinning in and the battery filling up, for any brand, not just AirPods. Want your own animation? Put a square clip with a black background at `~/.hatch/earbuds.mp4` and Hatch plays that instead. Wired EarPods and USB-C get a smaller pill. The player's last button shows where sound is going (laptop, earbuds, AirPods, TV) and switches it.
 
 **HUDs.** Volume, brightness and keyboard backlight, drawn in the notch instead of the stock overlay.
 
@@ -45,7 +49,7 @@ If nothing is happening, Hatch does nothing. Measured on an M5 Pro MacBook Pro: 
 What keeps it there:
 
 - Earphones and Claude Code ride on system events (CoreAudio listeners, a kernel file watch). Nothing polls.
-- Stats sample every 2 seconds, and only while the Stats tab is open. Bluetooth batteries are read when a device connects and once a minute while the Batteries tab is open.
+- Stats sample every 1.5 seconds, and only while the Stats tab is open. Bluetooth batteries are read when a device connects and once a minute while the Batteries tab is open.
 - When it's on, the clipboard check is one integer read a second, which macOS batches with its own wake-ups. When it's off, nothing runs.
 - Caffeinate is a power assertion. Off means nothing runs.
 - A fix over upstream: the idle face animation started a new repeating timer every time it appeared and never stopped any of them.
@@ -104,7 +108,7 @@ The very first time, Hatch takes up to a minute to notice the new `~/.hatch` fol
 
 ## Not there yet
 
-- **Incoming calls.** macOS gives other apps no way to see a Continuity or FaceTime call ringing, so there's no reliable call pill yet.
+- **Ringing calls.** macOS gives other apps no way to see a call ringing, so the call pill starts once you pick up.
 - **A download.** There's no signed DMG yet; build it as described above.
 
 ## Where the code lives

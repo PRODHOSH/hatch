@@ -24,5 +24,11 @@ import Foundation
     // Hatch: connected Bluetooth devices with battery levels, as system_profiler JSON.
     // Lives here because the app sandbox hides Bluetooth details from the main app.
     func bluetoothDevicesJSON(with reply: @escaping (Data?) -> Void)
+
+    // Hatch cleaner: list apps, find leftovers / caches, move picked items to the Bin.
+    func cleanerListApps(with reply: @escaping (Data?) -> Void)
+    func cleanerScanLeftovers(_ appPath: String, with reply: @escaping (Data?) -> Void)
+    func cleanerScanCaches(with reply: @escaping (Data?) -> Void)
+    func cleanerMoveToTrash(_ paths: [String], with reply: @escaping (Data?) -> Void)
 }
 

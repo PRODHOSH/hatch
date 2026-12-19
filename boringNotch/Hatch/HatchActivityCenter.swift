@@ -22,6 +22,19 @@ final class HatchActivityCenter: ObservableObject {
 
     @Published private(set) var current: HatchActivity?
     @Published private(set) var deviceCard: DeviceCardState?
+    @Published private(set) var call: CallState?
+
+    func startCall(_ state: CallState) {
+        withAnimation(.spring(response: 0.45, dampingFraction: 0.8)) { call = state }
+    }
+
+    /// Hide the live pill and say how long it lasted.
+    func endCall() {
+        guard let ended = call else { return }
+        let length = CallPill.format(Date().timeIntervalSince(ended.startedAt))
+        withAnimation(.spring(response: 0.42, dampingFraction: 0.9)) { call = nil }
+        show(HatchActivity(symbol: "phone.down.fill", tint: .red, title: "Call ended", detail: length), for: 3)
+    }
     private var hideTask: Task<Void, Never>?
     private var cardTask: Task<Void, Never>?
 

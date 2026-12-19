@@ -163,6 +163,25 @@ final class XPCHelperClient: NSObject {
         }
     }
     
+    // MARK: Hatch cleaner
+
+    private nonisolated func cleanerCall(_ body: @escaping (BoringNotchXPCHelperProtocol, @escaping (Data?) -> Void) -> Void) async -> Data? {
+        do {
+            let service = await MainActor.run { ensureRemoteService() }
+            let result: Data? = try await service.withContinuation { service, continuation in
+                body(service) { data in continuation.resume(returning: data) }
+            }
+            return result
+        } catch {
+            return nil
+        }
+    }
+
+    nonisolated func cleanerListApps() async -> Data? { await cleanerCall { $0.cleanerListApps(with: $1) } }
+    nonisolated func cleanerScanLeftovers(_ path: String) async -> Data? { await cleanerCall { $0.cleanerScanLeftovers(path, with: $1) } }
+    nonisolated func cleanerScanCaches() async -> Data? { await cleanerCall { $0.cleanerScanCaches(with: $1) } }
+    nonisolated func cleanerMoveToTrash(_ paths: [String]) async -> Data? { await cleanerCall { $0.cleanerMoveToTrash(paths, with: $1) } }
+
     nonisolated func bluetoothDevicesJSON() async -> Data? {
         do {
             let service = await MainActor.run {
