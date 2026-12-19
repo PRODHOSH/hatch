@@ -28,7 +28,9 @@ I made it because the polished notch apps cost money and the free one I tried dr
 
 **Status.** One tab, three small cards: battery for your Mac and the one Bluetooth device you have connected (earbuds that only report now and then show their last level), CPU with a rolling dot graph of the last half minute, and memory with used, free, pressure and peak. It only measures while the tab is open. iPhone battery isn't there: macOS gives apps no way to read it.
 
-**Calendar.** A week strip on top; tap any day to see its events and reminders together. Today also lists overdue reminders. Tick one off and it fills, strikes through and slides away, synced to your iPhone through Reminders.
+**Calendar.** The picked day's reminders and events on the left, the month on the right. Click any date to jump to it; today also lists overdue reminders. Tick a reminder off and it fills, strikes through and slides away, synced to your iPhone.
+
+**Focus.** A Pomodoro timer. Pick Focus or Break, scrub the time tape to anything from a minute to eight hours, add a title if you like and start. The closed notch shows a small ring and the countdown; a chime plays when it's done.
 
 **Screenshot and record.** Two buttons in the open notch. Screenshot brings up Apple's crosshair (drag an area, Space for a window) and copies the picture. Record captures the screen until you tap stop, shows a red timer in the notch meanwhile, saves to Movies/Hatch and copies the file so you can paste it anywhere. macOS asks for Screen Recording once.
 
