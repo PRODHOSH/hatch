@@ -20,6 +20,10 @@ import Foundation
     func isScreenBrightnessAvailable(with reply: @escaping (Bool) -> Void)
     func currentScreenBrightness(with reply: @escaping (NSNumber?) -> Void)
     func setScreenBrightness(_ value: Float, with reply: @escaping (Bool) -> Void)
+
+    // Hatch: connected Bluetooth devices with battery levels, as system_profiler JSON.
+    // Lives here because the app sandbox hides Bluetooth details from the main app.
+    func bluetoothDevicesJSON(with reply: @escaping (Data?) -> Void)
 }
 
 /*
