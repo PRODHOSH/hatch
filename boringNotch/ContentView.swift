@@ -293,7 +293,7 @@ struct ContentView: View {
                           InlineHUD(type: $coordinator.sneakPeek.type, value: $coordinator.sneakPeek.value, icon: $coordinator.sneakPeek.icon, hoverAnimation: $isHovering, gestureProgress: $gestureProgress)
                               .transition(.opacity)
                       } else if let card = hatchActivities.deviceCard, vm.notchState == .closed {
-                          DeviceConnectCard(device: card.device, fallbackName: card.name, notchWidth: vm.closedNotchSize.width, notchHeight: vm.effectiveClosedNotchHeight)
+                          DeviceConnectCard(device: card.device, fallbackName: card.name, wired: card.wired, notchWidth: vm.closedNotchSize.width, notchHeight: vm.effectiveClosedNotchHeight)
                               .id(card.id)
                       } else if let activity = hatchActivities.current, vm.notchState == .closed {
                           HatchActivityPill(activity: activity, notchWidth: vm.closedNotchSize.width, height: vm.effectiveClosedNotchHeight)
@@ -364,7 +364,7 @@ struct ContentView: View {
                     case .clipboard:
                         ClipboardView()
                     case .reminders:
-                        RemindersView()
+                        HatchCalendarView()
                     }
                 }
                 .transition(
