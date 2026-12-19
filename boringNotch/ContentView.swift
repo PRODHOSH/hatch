@@ -66,6 +66,8 @@ struct ContentView: View {
             && vm.notchState == .closed && Defaults[.showPowerStatusNotifications]
         {
             chinWidth = 640
+        } else if hatchActivities.deviceCard != nil && vm.notchState == .closed {
+            chinWidth = vm.closedNotchSize.width + 250
         } else if hatchActivities.current != nil && vm.notchState == .closed {
             chinWidth = vm.closedNotchSize.width + 10 + 2 * (HatchActivityPill.wing + 4)
         } else if (!coordinator.expandingView.show || coordinator.expandingView.type == .music)
@@ -221,7 +223,7 @@ struct ContentView: View {
             anyDropDebounceTask?.cancel()
 
             if isTargeted {
-                if vm.notchState == .closed {
+                if HatchFeatures.shelf && vm.notchState == .closed {
                     coordinator.currentView = .shelf
                     doOpen()
                 }
@@ -290,6 +292,9 @@ struct ContentView: View {
                       } else if coordinator.sneakPeek.show && Defaults[.inlineHUD] && (coordinator.sneakPeek.type != .music) && (coordinator.sneakPeek.type != .battery) && vm.notchState == .closed {
                           InlineHUD(type: $coordinator.sneakPeek.type, value: $coordinator.sneakPeek.value, icon: $coordinator.sneakPeek.icon, hoverAnimation: $isHovering, gestureProgress: $gestureProgress)
                               .transition(.opacity)
+                      } else if let card = hatchActivities.deviceCard, vm.notchState == .closed {
+                          DeviceConnectCard(device: card.device, fallbackName: card.name, notchWidth: vm.closedNotchSize.width, notchHeight: vm.effectiveClosedNotchHeight)
+                              .id(card.id)
                       } else if let activity = hatchActivities.current, vm.notchState == .closed {
                           HatchActivityPill(activity: activity, notchWidth: vm.closedNotchSize.width, height: vm.effectiveClosedNotchHeight)
                       } else if (!coordinator.expandingView.show || coordinator.expandingView.type == .music) && vm.notchState == .closed && (musicManager.isPlaying || !musicManager.isPlayerIdle) && coordinator.musicLiveActivityEnabled && !vm.hideOnClosed {
@@ -353,11 +358,13 @@ struct ContentView: View {
                     case .home:
                         NotchHomeView(albumArtNamespace: albumArtNamespace)
                     case .shelf:
-                        ShelfView()
+                        HatchFeatures.shelf ? AnyView(ShelfView()) : AnyView(NotchHomeView(albumArtNamespace: albumArtNamespace))
                     case .stats:
                         StatsView()
                     case .clipboard:
                         ClipboardView()
+                    case .batteries:
+                        BatteriesView()
                     }
                 }
                 .transition(
@@ -370,7 +377,9 @@ struct ContentView: View {
                 .opacity(gestureProgress != 0 ? 1.0 - min(abs(gestureProgress) * 0.1, 0.3) : 1.0)
             }
         }
-        .onDrop(of: [.fileURL, .url, .utf8PlainText, .plainText, .data], delegate: GeneralDropTargetDelegate(isTargeted: $vm.generalDropTargeting))
+        .conditionalModifier(HatchFeatures.shelf) { view in
+            view.onDrop(of: [.fileURL, .url, .utf8PlainText, .plainText, .data], delegate: GeneralDropTargetDelegate(isTargeted: $vm.generalDropTargeting))
+        }
     }
 
     @ViewBuilder
@@ -497,7 +506,7 @@ struct ContentView: View {
 
     @ViewBuilder
     var dragDetector: some View {
-        if Defaults[.boringShelf] && vm.notchState == .closed {
+        if HatchFeatures.shelf && vm.notchState == .closed {
             Color.clear
                 .frame(maxWidth: .infinity, maxHeight: .infinity)
                 .contentShape(Rectangle())
