@@ -29,20 +29,21 @@ final class HatchActivityCenter: ObservableObject {
         var id = UUID()
         let name: String
         let device: BluetoothBattery?
+        var wired = false
     }
 
     /// Fill in the battery once it's known, without replaying the entrance.
     func updateDeviceCard(device: BluetoothBattery) {
         guard let card = deviceCard else { return }
         withAnimation(.smooth(duration: 0.3)) {
-            deviceCard = DeviceCardState(id: card.id, name: card.name, device: device)
+            deviceCard = DeviceCardState(id: card.id, name: card.name, device: device, wired: card.wired)
         }
     }
 
     /// The bigger "connected" card that drops out of the notch.
-    func showDeviceCard(name: String, device: BluetoothBattery?, for duration: TimeInterval = 4) {
+    func showDeviceCard(name: String, device: BluetoothBattery?, wired: Bool = false, for duration: TimeInterval = 4) {
         cardTask?.cancel()
-        let state = DeviceCardState(name: name, device: device)
+        let state = DeviceCardState(name: name, device: device, wired: wired)
         withAnimation(.spring(response: 0.48, dampingFraction: 0.8)) {
             current = nil
             deviceCard = state

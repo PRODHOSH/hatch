@@ -14,6 +14,7 @@ import SwiftUI
 struct DeviceConnectCard: View {
     let device: BluetoothBattery?
     let fallbackName: String
+    var wired = false
     let notchWidth: CGFloat
     let notchHeight: CGFloat
 
@@ -33,7 +34,7 @@ struct DeviceConnectCard: View {
                     .frame(width: 84, height: 72)
 
                 VStack(alignment: .leading, spacing: 2) {
-                    Text("Connected")
+                    Text(wired ? "Plugged in" : "Connected")
                         .font(.system(size: 12, weight: .medium))
                         .foregroundStyle(.white.opacity(0.6))
                     Text(name)
@@ -79,7 +80,14 @@ struct DeviceConnectCard: View {
     }
 
     @ViewBuilder private var model: some View {
-        if let device, !device.looksLikeEarbuds {
+        if wired {
+            Image(systemName: "earpods")
+                .font(.system(size: 40, weight: .regular))
+                .foregroundStyle(.white)
+                .rotation3DEffect(.degrees(arrived ? 0 : -80), axis: (x: 0, y: 1, z: 0), perspective: 0.6)
+                .scaleEffect(arrived ? 1 : 0.6)
+                .symbolEffect(.bounce, value: arrived)
+        } else if let device, !device.looksLikeEarbuds {
             Image(systemName: device.symbol)
                 .font(.system(size: 34, weight: .regular))
                 .foregroundStyle(.white)

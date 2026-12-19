@@ -54,9 +54,6 @@ struct SettingsView: View {
                 NavigationLink(value: "Cleaner") {
                     Label("Cleaner", systemImage: "trash")
                 }
-                NavigationLink(value: "Shortcuts") {
-                    Label("Shortcuts", systemImage: "keyboard")
-                }
                 // NavigationLink(value: "Extensions") {
                 //     Label("Extensions", systemImage: "puzzlepiece.extension")
                 // }
