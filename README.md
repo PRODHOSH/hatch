@@ -1,199 +1,120 @@
-<h1 align="center">
-  <br>
-  <a href="http://theboring.name"><img src="https://framerusercontent.com/images/RFK4vs0kn8pRMuOO58JeyoemXA.png?scale-down-to=256" alt="Boring Notch" width="150"></a>
-  <br>
-  Boring Notch
-  <br>
-</h1>
-
-
 <p align="center">
-  <a title="Crowdin" target="_blank" href="https://crowdin.com/project/boring-notch"><img src="https://badges.crowdin.net/boring-notch/localized.svg"></a>
-  <img src="https://github.com/TheBoredTeam/boring.notch/actions/workflows/cicd.yml/badge.svg" alt="TheBoringNotch Build & Test" style="margin-right: 10px;" />
-  <a href="https://discord.gg/c8JXA7qrPm">
-    <img src="https://dcbadge.limes.pink/api/server/https://discord.gg/c8JXA7qrPm?style=flat" alt="Discord Badge" />
-  </a>
-  <a href="https://www.ko-fi.com/alexander5015">
-    <img src="https://srv-cdn.himpfen.io/badges/kofi/kofi-flat.svg" alt="Ko-Fi" />
-  </a>
+  <img src="brand/icon-256.png" width="128" height="128" alt="Hatch icon: a clay egg with its lid open and the notch peeking out">
 </p>
 
-<p align="center">
-  <a href="https://trendshift.io/repositories/14815?utm_source=repository-badge&amp;utm_medium=badge&amp;utm_campaign=badge-repository-14815" target="_blank" rel="noopener noreferrer"><img src="https://trendshift.io/api/badge/repositories/14815" alt="TheBoredTeam%2Fboring.notch |    Trendshift" width="250" height="55"/></a>
-</p>
-<!--Welcome to **Boring.Notch**, the coolest way to make your MacBook's notch the star of the show! Forget about those boring status bars—our notch turns into a dynamic music control center, complete with a snazzy visualizer and all the music controls you need. It's like having a mini concert right at the top of your screen! -->
+<h1 align="center">Hatch</h1>
 
-Say hello to **Boring Notch**, the coolest way to make your MacBook’s notch the star of the show! Say goodbye to boring status bars: with Boring Notch, your notch transforms into a dynamic music control center, complete with a vibrant visualizer and all the essential music controls you need. But that’s just the start! Boring Notch also offers calendar integration, a handy file shelf with AirDrop support, a complete MacOS HUD replacement and more!
+<p align="center">The notch on your MacBook, opened up.</p>
 
 <p align="center">
-  <img src="https://github.com/user-attachments/assets/2d5f69c1-6e7b-4bc2-a6f1-bb9e27cf88a8" alt="Demo GIF" />
+  <img src="https://img.shields.io/badge/macOS-14%2B-111?logo=apple&logoColor=white" alt="macOS 14 or later">
+  <img src="https://img.shields.io/badge/Swift-SwiftUI-F05138?logo=swift&logoColor=white" alt="Swift and SwiftUI">
+  <img src="https://img.shields.io/badge/license-GPL--3.0-1b49a6" alt="GPL-3.0 license">
+  <img src="https://img.shields.io/badge/built%20on-Boring%20Notch-444" alt="Built on Boring Notch">
+  <img src="https://img.shields.io/badge/idle%20CPU-0%25-2ea043" alt="0% CPU at idle">
 </p>
 
-<!--https://github.com/user-attachments/assets/19b87973-4b3a-4853-b532-7e82d1d6b040-->
----
-<!--## Table of Contents
-- [Installation](#installation)
-- [Usage](#usage)
-- [Roadmap](#-roadmap)
-- [Building from Source](#building-from-source)
-- [Contributing](#-contributing)
-- [Join our Discord Server](#join-our-discord-server)
-- [Star History](#star-history)
-- [Buy us a coffee!](#buy-us-a-coffee)
-- [Acknowledgments](#-acknowledgments)-->
+Hatch turns the notch into a small Dynamic Island: what's playing, what's next on your calendar, what you just copied, and whether Claude Code is waiting on you. It's free, it's open, and it leaves your battery alone when nothing is happening.
 
-## Installation
+I made it because the polished notch apps cost money and the free one I tried drained my battery over a full day of college. Hatch is a fork of [Boring Notch](https://github.com/TheBoredTeam/boring.notch) with the parts I actually use pushed further.
 
-**System Requirements:**
-- macOS **14 Sonoma** or later
-- Apple Silicon or Intel Mac
+## What's in the notch
 
----
+**Music.** Spotify, Apple Music and anything playing in Chrome, YouTube included. Album art, controls and a visualizer, right in the closed notch.
 
-### Option 1: Download and Install Manually
+**Calendar and Reminders.** Today's events and reminders, one hover away.
 
-<a href="https://github.com/TheBoredTeam/boring.notch/releases/latest/download/boringNotch.dmg" target="_self"><img width="200" src="https://github.com/user-attachments/assets/e3179be1-8416-4b8a-b417-743e1ecc67d6" alt="Download for macOS" /></a>
+**Clipboard.** The last 25 things you copied. Click one to copy it again. It lives in memory only and skips anything a password manager marks as secret.
 
-Once downloaded, open the `.dmg` and move **Boring Notch** to your `/Applications` folder.
+**Stats.** CPU, GPU, RAM, disk, battery and network speed. It only measures while the tab is open.
 
-> [!IMPORTANT]
-> We don't have an Apple Developer account (yet 👀), so macOS will warn you that Boring Notch is from an unidentified developer on first launch. This is expected behavior.
->
-> You'll need to bypass this before the app will open. You only need to do this once. Use one of the methods below.
+**Caffeinate.** The cup in the header keeps your Mac awake, like `caffeinate -di`, without opening Terminal. Click it again to let the Mac sleep.
 
----
+**Claude Code.** A pill tells you when a session starts working, needs your permission, or finishes. Setup is below.
 
-#### Recommended: Terminal (Always Works)
+**Earphones.** Plug in EarPods, wired or USB-C, or connect Bluetooth earbuds, and the notch tells you where the sound is going.
 
-This is the quickest and easiest method. It only requires a single command and works consistently for all users. System Settings can sometimes fail and won't work for non-admin users.
+**HUDs.** Volume, brightness and keyboard backlight, drawn in the notch instead of the stock overlay.
 
-After moving Boring Notch to your Applications folder, run:
+**Shelf and AirDrop.** Drop files on the notch, drag them out later, or AirDrop them from there.
 
-```bash
-xattr -dr com.apple.quarantine "/Applications/Boring Notch.app"
-```
+## Battery
 
-Then open the app normally.
+If nothing is happening, Hatch does nothing. Measured on an M5 Pro MacBook Pro: **0.0% CPU and no wake-ups at idle**, about 85 MB of memory.
 
----
+What keeps it there:
 
-#### Alternative: System Settings
+- Earphones and Claude Code ride on system events (CoreAudio listeners, a kernel file watch). Nothing polls.
+- Stats sample every 2 seconds, and only while the Stats tab is open.
+- The clipboard check is one integer read a second, which macOS batches with its own wake-ups.
+- Caffeinate is a power assertion. Off means nothing runs.
+- A fix over upstream: the idle face animation started a new repeating timer every time it appeared and never stopped any of them.
 
-> [!NOTE]
-> This method doesn't work for all users. If this doesn't work, use the Terminal method above.
+If you ever catch Hatch using power while idle, that's a bug. Open an issue.
 
-1. Try to open the app — you'll see a security warning.
-2. Click **OK** to dismiss it.
-3. Open **System Settings** > **Privacy & Security**.
-4. Scroll to the bottom and click **Open Anyway** next to the Boring Notch warning.
-5. Confirm if prompted.
+## Run it
 
----
+You need a MacBook on macOS 14 or later and Xcode (free on the App Store). Command Line Tools alone aren't enough.
 
-### Option 2: Install via Homebrew
+1. Point the command line at Xcode, once:
 
-You can also install using [Homebrew](https://brew.sh). The Homebrew installation automatically bypasses the macOS security warning described above.
-
-```bash
-brew install --cask TheBoredTeam/boring-notch/boring-notch
-```
-
-## Usage
-
-- Launch the app, and voilà—your notch is now the coolest part of your screen.
-- Hover over the notch to see it expand and reveal all its secrets.
-- Use the controls to manage your music like a rockstar.
-- Click the star in your menu bar to customize your notch to your heart's content.
-
-## 📋 Roadmap
-- [x] Playback live activity 🎧
-- [x] Calendar integration 📆
-- [x] Reminders integration ☑️
-- [x] Mirror 📷
-- [x] Charging indicator and current percentage 🔋
-- [x] Customizable gesture control 👆🏻
-- [x] Shelf functionality with AirDrop 📚
-- [x] Notch sizing customization, finetuning on different display sizes 🖥️
-- [x] System HUD replacements (volume, brightness, backlight) 🎚️💡⌨️
-- [ ] Bluetooth Live Activity (connect/disconnect for bluetooth devices) 
-- [ ] Weather integration ⛅️
-- [ ] Customizable Layout options 🛠️
-- [ ] Lock Screen Widgets 🔒
-- [ ] Extension system 🧩
-- [ ] Notifications (under consideration) 🔔
-<!-- - [ ] Clipboard history manager 📌 `Extension` -->
-<!-- - [ ] Download indicator of different browsers (Safari, Chromium browsers, Firefox) 🌍 `Extension`-->
-<!-- - [ ] Customizable function buttons 🎛️ -->
-<!-- - [ ] App switcher 🪄 -->
-
-<!-- ## 🧩 Extensions
-> [!NOTE]
-> We’re hard at work on some awesome extensions! Stay tuned, and we’ll keep you updated as soon as they’re released. -->
-
-## Building from Source
-
-### Prerequisites
-
-- **macOS 15.6 or later**
-- **Xcode 26 or later**
-
-### Installation
-
-1. **Clone the Repository**:
    ```bash
-   git clone https://github.com/TheBoredTeam/boring.notch.git
-   cd boring.notch
+   sudo xcode-select -s /Applications/Xcode.app/Contents/Developer
    ```
 
-2. **Open the Project in Xcode**:
+2. Get the code and open it:
+
    ```bash
+   git clone https://github.com/PRODHOSH/hatch.git
+   cd hatch
    open boringNotch.xcodeproj
    ```
 
-3. **Build and Run**:
-    - Click the "Run" button or press `Cmd + R`. Watch the magic unfold!
+3. Wait for Xcode to fetch packages. Click **boringNotch** at the top of the file list, choose the **boringNotch** target, open **Signing & Capabilities**, and pick your Apple ID under **Team**. A free account works. Do the same for the **BoringNotchXPCHelper** target.
+4. Press **Cmd+R**.
+5. Allow what it asks for: Accessibility for the HUDs, Calendar and Reminders, and the camera only if you use the mirror.
 
-## 🤝 Contributing
+To keep it around, choose **Product → Archive → Distribute App → Copy App** and drag `Hatch.app` into Applications. With a free Apple ID the signature expires after a while; rebuild when it does.
 
-We’re all about good vibes and awesome contributions! Read [CONTRIBUTING.md](CONTRIBUTING.md) to learn how you can join the fun!
+To update, `git pull` and press Cmd+R again. Hatch never updates itself.
 
-## Join our Discord Server
+## Claude Code in the notch
 
-<a href="https://discord.gg/GvYcYpAKTu" target="_blank"><img src="https://iili.io/28m3GHv.png" alt="Join The Boring Server!" style="height: 60px !important;width: 217px !important;" ></a>
+Claude Code runs a tiny script at three moments. The script writes one line to `~/.hatch/claude.json`, and Hatch reacts right away.
 
-## Star History
-<!-- BROKEN: GitHub now restricts the stargazer API for privacy reasons
-<a href="https://www.star-history.com/#TheBoredTeam/boring.notch&Timeline">
- <picture>
-   <source media="(prefers-color-scheme: dark)" srcset="https://api.star-history.com/svg?repos=TheBoredTeam/boring.notch&type=Timeline&theme=dark" />
-   <source media="(prefers-color-scheme: light)" srcset="https://api.star-history.com/svg?repos=TheBoredTeam/boring.notch&type=Timeline" />
-   <img alt="Star History Chart" src="https://api.star-history.com/svg?repos=TheBoredTeam/boring.notch&type=Timeline" />
- </picture>
-</a>
--->
- <picture>
-   <source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/TheBoredTeam/org-star-chart-updater/main/projects/boring.notch/chart-dark.svg">
-   <source media="(prefers-color-scheme: light)" srcset="https://raw.githubusercontent.com/TheBoredTeam/org-star-chart-updater/main/projects/boring.notch/chart-light.svg">
-   <img src="https://raw.githubusercontent.com/TheBoredTeam/org-star-chart-updater/main/projects/boring.notch/chart-light.svg" alt="TheBoredTeam/boring.notch GitHub star history">
- </picture>
+Add this to `~/.claude/settings.json`, with the full path to your clone:
 
-## Support us on Ko-fi!
-<!-- <a href="https://www.buymeacoffee.com/jfxh67wvfxq" target="_blank"><img src="https://cdn.buymeacoffee.com/buttons/v2/default-red.png" alt="Buy Me A Coffee" style="height: 60px !important;width: 217px !important;" ></a> -->
-<a href="https://www.ko-fi.com/alexander5015" target="_blank"><img src="https://github.com/user-attachments/assets//a76175ef-7e93-475a-8b67-4922ba5964c2" alt="Support us on Ko-fi" style="height: 70px !important;width: 346px !important;" ></a>
+```json
+{
+  "hooks": {
+    "UserPromptSubmit": [{ "hooks": [{ "type": "command", "command": "/path/to/hatch/scripts/hatch-claude-hook.sh working" }] }],
+    "Notification":     [{ "hooks": [{ "type": "command", "command": "/path/to/hatch/scripts/hatch-claude-hook.sh waiting" }] }],
+    "Stop":             [{ "hooks": [{ "type": "command", "command": "/path/to/hatch/scripts/hatch-claude-hook.sh done" }] }]
+  }
+}
+```
 
-## 🎉 Acknowledgments
+Try it without Claude:
 
-We would like to express our gratitude to the authors and maintainers of the open-source projects that made this possible. 
+```bash
+sh scripts/hatch-claude-hook.sh waiting
+```
 
-## Notable Projects
-- **[MediaRemoteAdapter](https://github.com/ungive/mediaremote-adapter)** –  An open-source project that allowed us to use the Now Playing source in macOS 15.4+
-- **[NotchDrop](https://github.com/Lakr233/NotchDrop)** – An open-source project that has been instrumental in developing the first version of the "Shelf" feature in Boring Notch.
+The very first time, Hatch takes up to a minute to notice the new `~/.hatch` folder. After that it's instant.
 
-For a full list of licenses and attributions, please see the [Third-Party Licenses](./THIRD_PARTY_LICENSES.md) file.
+## Not there yet
 
-### Icon credits: [@maxtron95](https://github.com/maxtron95)
-### Website credits: [@himanshhhhuv](https://github.com/himanshhhhuv)
+- **Incoming calls.** macOS gives other apps no way to see a Continuity or FaceTime call ringing, so there's no reliable call pill yet.
+- **A download.** There's no signed DMG yet; build it as described above.
 
-- **SwiftUI**: For making us look like coding wizards.
-- **You**: For being awesome and checking out **boring.notch**!
+## Where the code lives
 
+The Xcode project and source folder keep Boring Notch's names (`boringNotch`) on purpose, so upstream fixes merge cleanly. Everything Hatch adds is in [`boringNotch/Hatch`](boringNotch/Hatch). The app, its bundle id (`com.prodhosh.hatch`) and everything you see say Hatch.
+
+## Credits
+
+Hatch stands on [Boring Notch](https://github.com/TheBoredTeam/boring.notch) by TheBoredTeam and its contributors: the notch window, animations, music, calendar, shelf and HUDs are their work. [Atoll](https://github.com/Ebullioscopic/Atoll) was the reference for which extras were worth adding. The icon is a clay egg with its lid hinged open and the notch peeking out.
+
+## License
+
+GPL-3.0, the same as Boring Notch. See [LICENSE](LICENSE) and [THIRD_PARTY_LICENSES](THIRD_PARTY_LICENSES).
