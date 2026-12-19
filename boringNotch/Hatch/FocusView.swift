@@ -2,9 +2,8 @@
 //  FocusView.swift
 //  Hatch
 //
-//  A Pomodoro timer in the notch. Pick Focus or Break, scrub the time tape
-//  to any length from 1 minute to 8 hours, give the session a title if you
-//  like, and start. While it runs the closed notch shows a small ring and
+//  A Pomodoro timer in the notch. Pick Focus or Break and tap a length;
+//  it starts straight away. While it runs the closed notch shows a small ring and
 //  the countdown. When it ends you hear a chime and it flips to the other
 //  mode, ready to start. The timer is just an end date and one sleep, so it
 //  costs nothing while you work.
@@ -122,59 +121,98 @@ final class FocusManager: ObservableObject {
 
 // MARK: - Tab
 
+/// One tap on a length starts it. While it runs: a ring with the countdown
+/// in the middle, pause and stop beside it.
 struct FocusView: View {
     @ObservedObject private var focus = FocusManager.shared
+    private let presets = [5, 15, 25, 45, 60]
 
     var body: some View {
-        VStack(spacing: 10) {
-            HStack(spacing: 10) {
-                ModePicker()
-                TextField("What are you focusing on?", text: $focus.title)
-                    .textFieldStyle(.plain)
-                    .font(.system(size: 12, weight: .medium))
-                    .foregroundStyle(.white)
-                    .padding(.horizontal, 10)
-                    .frame(height: 26)
-                    .background(Capsule().fill(Color.white.opacity(0.07)))
+        ZStack {
+            if focus.isActive {
+                running
+                    .transition(.opacity.combined(with: .scale(scale: 0.94)))
+            } else {
+                idle
+                    .transition(.opacity.combined(with: .scale(scale: 0.94)))
             }
-
-            HStack(alignment: .center, spacing: 10) {
-                TimelineView(.periodic(from: .now, by: 1)) { context in
-                    Text(FocusManager.format(focus.remaining(at: context.date)))
-                        .font(.system(size: 44, weight: .semibold, design: .rounded))
-                        .monospacedDigit()
-                        .foregroundStyle(.white.opacity(focus.isPaused ? 0.5 : 1))
-                        .contentTransition(.numericText(countsDown: true))
-                        .animation(.smooth(duration: 0.3), value: Int(focus.remaining(at: context.date)))
-                }
-                Spacer(minLength: 0)
-                if focus.isActive {
-                    CircleButton(symbol: "xmark", size: 34, fill: Color.white.opacity(0.1), foreground: .white) { focus.stop() }
-                        .transition(.scale(scale: 0.6).combined(with: .opacity))
-                        .help("End session")
-                }
-                CircleButton(symbol: focus.isRunning ? "pause.fill" : "play.fill", size: 46,
-                             fill: focus.tint, foreground: .black) { focus.startOrPause() }
-                    .help(focus.isRunning ? "Pause" : "Start")
-            }
-            .animation(StatusStyle.spring, value: focus.isActive)
-
-            ZStack {
-                if focus.isActive {
-                    SessionProgress()
-                        .transition(.opacity)
-                } else {
-                    TimeTape(minutes: $focus.minutes, tint: focus.tint)
-                        .transition(.opacity)
-                }
-            }
-            .frame(height: 30)
-            .animation(StatusStyle.spring, value: focus.isActive)
         }
-        .frame(maxWidth: .infinity)
-        .padding(.horizontal, 8)
-        .padding(.top, 4)
-        .padding(.bottom, 8)
+        .frame(maxWidth: .infinity, maxHeight: .infinity)
+        .animation(StatusStyle.spring, value: focus.isActive)
+    }
+
+    private var idle: some View {
+        VStack(spacing: 14) {
+            ModePicker()
+            HStack(spacing: 8) {
+                ForEach(presets, id: \.self) { m in
+                    PresetChip(minutes: m, tint: focus.tint) {
+                        focus.minutes = m
+                        focus.startOrPause()
+                    }
+                }
+            }
+        }
+    }
+
+    private var running: some View {
+        HStack(spacing: 22) {
+            CircleButton(symbol: "xmark", size: 34, fill: Color.white.opacity(0.1), foreground: .white) { focus.stop() }
+                .help("End")
+            TimelineView(.periodic(from: .now, by: 1)) { context in
+                ZStack {
+                    Circle().stroke(focus.tint.opacity(0.2), lineWidth: 5)
+                    Circle()
+                        .trim(from: 0, to: focus.progress(at: context.date))
+                        .stroke(focus.tint, style: StrokeStyle(lineWidth: 5, lineCap: .round))
+                        .rotationEffect(.degrees(-90))
+                        .animation(.linear(duration: 1), value: focus.progress(at: context.date))
+                    VStack(spacing: 1) {
+                        Text(FocusManager.format(focus.remaining(at: context.date)))
+                            .font(.system(size: 22, weight: .semibold, design: .rounded))
+                            .monospacedDigit()
+                            .foregroundStyle(.white.opacity(focus.isPaused ? 0.5 : 1))
+                            .contentTransition(.numericText(countsDown: true))
+                            .animation(.smooth(duration: 0.3), value: Int(focus.remaining(at: context.date)))
+                        Text(focus.isPaused ? "Paused" : focus.mode.rawValue)
+                            .font(.system(size: 10.5, weight: .semibold))
+                            .foregroundStyle(focus.isPaused ? StatusStyle.secondary : focus.tint)
+                    }
+                }
+                .frame(width: 104, height: 104)
+            }
+            CircleButton(symbol: focus.isRunning ? "pause.fill" : "play.fill", size: 34,
+                         fill: focus.tint, foreground: .black) { focus.startOrPause() }
+                .help(focus.isRunning ? "Pause" : "Resume")
+        }
+    }
+}
+
+private struct PresetChip: View {
+    let minutes: Int
+    let tint: Color
+    let action: () -> Void
+    @State private var hovering = false
+
+    var body: some View {
+        Button(action: action) {
+            VStack(spacing: 0) {
+                Text(minutes == 60 ? "1" : "\(minutes)")
+                    .font(.system(size: 18, weight: .semibold, design: .rounded))
+                    .monospacedDigit()
+                Text(minutes == 60 ? "hr" : "min")
+                    .font(.system(size: 9.5, weight: .semibold))
+                    .foregroundStyle(hovering ? .black.opacity(0.6) : StatusStyle.secondary)
+            }
+            .foregroundStyle(hovering ? .black : .white)
+            .frame(width: 58, height: 50)
+            .background(RoundedRectangle(cornerRadius: 14, style: .continuous).fill(hovering ? tint : Color.white.opacity(0.07)))
+            .scaleEffect(hovering ? 1.04 : 1)
+            .contentShape(RoundedRectangle(cornerRadius: 14, style: .continuous))
+        }
+        .buttonStyle(.plain)
+        .onHover { h in withAnimation(.smooth(duration: 0.18)) { hovering = h } }
+        .accessibilityLabel("Start \(minutes) minutes")
     }
 }
 
@@ -190,10 +228,10 @@ private struct ModePicker: View {
                     withAnimation(StatusStyle.spring) { focus.setMode(mode) }
                 } label: {
                     Text(mode.rawValue)
-                        .font(.system(size: 12, weight: .semibold))
+                        .font(.system(size: 11.5, weight: .semibold))
                         .foregroundStyle(on ? .black : .white.opacity(0.7))
                         .padding(.horizontal, 12)
-                        .frame(height: 26)
+                        .frame(height: 24)
                         .background {
                             if on {
                                 Capsule().fill(focus.tint)
@@ -207,8 +245,6 @@ private struct ModePicker: View {
         }
         .padding(2)
         .background(Capsule().fill(Color.white.opacity(0.07)))
-        .opacity(focus.isActive ? 0.5 : 1)
-        .disabled(focus.isActive)
     }
 }
 
@@ -228,136 +264,11 @@ private struct CircleButton: View {
                 .contentTransition(.symbolEffect(.replace))
                 .frame(width: size, height: size)
                 .background(Circle().fill(fill))
-                .scaleEffect(hovering ? 1.05 : 1)
+                .scaleEffect(hovering ? 1.06 : 1)
                 .contentShape(Circle())
         }
         .buttonStyle(.plain)
         .onHover { h in withAnimation(.smooth(duration: 0.2)) { hovering = h } }
-    }
-}
-
-/// The running session as a capsule that fills up.
-private struct SessionProgress: View {
-    @ObservedObject private var focus = FocusManager.shared
-
-    var body: some View {
-        TimelineView(.periodic(from: .now, by: 1)) { context in
-            let p = focus.progress(at: context.date)
-            HStack(spacing: 10) {
-                GeometryReader { geo in
-                    ZStack(alignment: .leading) {
-                        Capsule().fill(StatusStyle.track)
-                        Capsule().fill(focus.tint)
-                            .frame(width: max(6, geo.size.width * p))
-                            .animation(.linear(duration: 1), value: p)
-                    }
-                }
-                .frame(height: 6)
-                Text(focus.isPaused ? "Paused" : "Ends \(Date().addingTimeInterval(focus.remaining(at: context.date)).formatted(date: .omitted, time: .shortened))")
-                    .font(.system(size: 11, weight: .medium))
-                    .monospacedDigit()
-                    .foregroundStyle(StatusStyle.secondary)
-                    .fixedSize()
-            }
-        }
-    }
-}
-
-// MARK: - Time tape
-
-/// A ruler of minutes you drag (or two-finger swipe) under a fixed marker.
-/// Ticks every minute, longer every 5, labelled every 15. A light haptic
-/// on each 5-minute step, like scrubbing a picker on iPhone.
-private struct TimeTape: View {
-    @Binding var minutes: Int
-    let tint: Color
-
-    private let range = 1...480
-    private let spacing: CGFloat = 7   // points per minute
-
-    var body: some View {
-        ZStack {
-            Canvas { context, size in
-                let mid = size.width / 2
-                let visible = Int(size.width / spacing / 2) + 2
-                for m in max(0, minutes - visible)...min(range.upperBound, minutes + visible) {
-                    let x = mid + CGFloat(m - minutes) * spacing
-                    let major = m % 5 == 0
-                    let h: CGFloat = m % 15 == 0 ? 12 : (major ? 8 : 4)
-                    var tick = Path()
-                    tick.move(to: CGPoint(x: x, y: 0))
-                    tick.addLine(to: CGPoint(x: x, y: h))
-                    context.stroke(tick, with: .color(.white.opacity(major ? 0.5 : 0.22)), lineWidth: 1)
-                    if m % 15 == 0 && m > 0 {
-                        let label = m % 60 == 0 ? "\(m / 60)h" : (m > 60 ? "\(m / 60)h\(m % 60)" : "\(m)")
-                        context.draw(Text(label).font(.system(size: 9, weight: .semibold)).foregroundColor(.white.opacity(0.45)),
-                                     at: CGPoint(x: x, y: h + 8))
-                    }
-                }
-            }
-            .mask(LinearGradient(stops: [.init(color: .clear, location: 0), .init(color: .black, location: 0.2),
-                                         .init(color: .black, location: 0.8), .init(color: .clear, location: 1)],
-                                 startPoint: .leading, endPoint: .trailing))
-
-            Capsule().fill(tint).frame(width: 2.5, height: 18)
-                .frame(maxHeight: .infinity, alignment: .top)
-                .offset(y: -3)
-
-            TapeInput { delta in
-                let new = min(range.upperBound, max(range.lowerBound, minutes + delta))
-                guard new != minutes else { return }
-                if new / 5 != minutes / 5 || new % 5 == 0 {
-                    NSHapticFeedbackManager.defaultPerformer.perform(.alignment, performanceTime: .now)
-                }
-                minutes = new
-            }
-        }
-        .accessibilityElement()
-        .accessibilityLabel("Length")
-        .accessibilityValue("\(minutes) minutes")
-        .accessibilityAdjustableAction { direction in
-            switch direction {
-            case .increment: minutes = min(range.upperBound, minutes + 1)
-            case .decrement: minutes = max(range.lowerBound, minutes - 1)
-            @unknown default: break
-            }
-        }
-    }
-}
-
-/// Turns drags and horizontal scrolls into whole-minute steps.
-private struct TapeInput: NSViewRepresentable {
-    let onStep: (Int) -> Void
-
-    func makeNSView(context: Context) -> TapeInputView {
-        let v = TapeInputView()
-        v.onStep = onStep
-        return v
-    }
-
-    func updateNSView(_ nsView: TapeInputView, context: Context) { nsView.onStep = onStep }
-
-    final class TapeInputView: NSView {
-        var onStep: ((Int) -> Void)?
-        private var carry: CGFloat = 0
-        private let spacing: CGFloat = 7
-
-        override func acceptsFirstMouse(for event: NSEvent?) -> Bool { true }
-
-        override func mouseDragged(with event: NSEvent) { feed(-event.deltaX) }
-
-        override func scrollWheel(with event: NSEvent) {
-            let d = abs(event.scrollingDeltaX) > abs(event.scrollingDeltaY) ? event.scrollingDeltaX : event.scrollingDeltaY
-            feed(event.hasPreciseScrollingDeltas ? -d : -d * spacing)
-        }
-
-        private func feed(_ points: CGFloat) {
-            carry += points
-            let steps = Int(carry / spacing)
-            guard steps != 0 else { return }
-            carry -= CGFloat(steps) * spacing
-            onStep?(steps)
-        }
     }
 }
 
