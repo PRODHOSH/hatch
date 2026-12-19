@@ -71,7 +71,7 @@ struct ContentView: View {
         } else if capture.isRecording && vm.notchState == .closed && hatchActivities.current == nil && hatchActivities.deviceCard == nil {
             chinWidth = vm.closedNotchSize.width + 10 + 2 * (HatchActivityPill.wing + 4)
         } else if hatchActivities.deviceCard != nil && vm.notchState == .closed {
-            chinWidth = vm.closedNotchSize.width + 10 + 2 * (HatchActivityPill.wing + 4)
+            chinWidth = DeviceConnectPill.width(notch: vm.closedNotchSize.width)
         } else if (hatchActivities.current != nil || focus.isActive) && vm.notchState == .closed {
             chinWidth = vm.closedNotchSize.width + 10 + 2 * (HatchActivityPill.wing + 4)
         } else if (!coordinator.expandingView.show || coordinator.expandingView.type == .music)
@@ -364,9 +364,9 @@ struct ContentView: View {
                 VStack {
                     switch coordinator.currentView {
                     case .home:
-                        NotchHomeView(albumArtNamespace: albumArtNamespace)
+                        HatchHomeView(albumArtNamespace: albumArtNamespace)
                     case .shelf:
-                        HatchFeatures.shelf ? AnyView(ShelfView()) : AnyView(NotchHomeView(albumArtNamespace: albumArtNamespace))
+                        HatchFeatures.shelf ? AnyView(ShelfView()) : AnyView(HatchHomeView(albumArtNamespace: albumArtNamespace))
                     case .stats:
                         StatsView()
                     case .clipboard:

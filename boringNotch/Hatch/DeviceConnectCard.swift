@@ -156,8 +156,9 @@ struct BatteryRing: View {
     }
 }
 
-/// The connect moment, sized like every other closed-notch pill: your
-/// earbuds video (or the right symbol) left of the camera, battery right.
+/// The connect moment at the same width as every other closed-notch pill,
+/// dropping a little lower so the earbuds video has room: video, name and
+/// side levels, battery ring.
 struct DeviceConnectPill: View {
     let device: BluetoothBattery?
     var wired = false
@@ -165,64 +166,87 @@ struct DeviceConnectPill: View {
     let height: CGFloat
 
     @State private var arrived = false
+    @State private var ring: Double = 0
 
     private var level: Int? { device?.level }
+    static func width(notch: CGFloat) -> CGFloat { notch + 10 + 2 * (HatchActivityPill.wing + 4) }
 
     var body: some View {
-        HStack(spacing: 0) {
-            model
-                .frame(width: height - 4, height: height - 4)
-                .scaleEffect(arrived ? 1 : 0.5)
-                .opacity(arrived ? 1 : 0)
-                .frame(width: HatchActivityPill.wing, alignment: .leading)
-                .padding(.leading, 6)
-
-            Rectangle().fill(.black).frame(width: notchWidth + 10)
-
-            Group {
-                if wired {
-                    Image(systemName: "checkmark.circle.fill")
+        VStack(spacing: 0) {
+            Color.clear.frame(height: height)
+            HStack(spacing: 10) {
+                model
+                    .frame(width: 46, height: 46)
+                    .scaleEffect(arrived ? 1 : 0.6)
+                VStack(alignment: .leading, spacing: 1) {
+                    Text(wired ? "EarPods" : (device?.name ?? "Connected"))
                         .font(.system(size: 13, weight: .semibold))
-                        .foregroundStyle(.green)
-                } else if let level {
-                    HStack(spacing: 4) {
-                        ZStack {
-                            Circle().stroke(Color.white.opacity(0.15), lineWidth: 2.5)
-                            Circle().trim(from: 0, to: arrived ? Double(level) / 100 : 0)
-                                .stroke(level > 20 ? Color.green : Color.red, style: StrokeStyle(lineWidth: 2.5, lineCap: .round))
-                                .rotationEffect(.degrees(-90))
-                        }
-                        .frame(width: 13, height: 13)
-                        Text("\(level)%")
-                            .font(.system(size: 11.5, weight: .semibold))
+                        .foregroundStyle(.white)
+                        .lineLimit(1)
+                    Text(wired ? "Plugged in" : sideText ?? "Connected")
+                        .font(.system(size: 11, weight: .medium))
+                        .monospacedDigit()
+                        .foregroundStyle(StatusStyle.secondary)
+                        .lineLimit(1)
+                        .contentTransition(.opacity)
+                }
+                .opacity(arrived ? 1 : 0)
+                .offset(y: arrived ? 0 : 4)
+                Spacer(minLength: 4)
+                if let level, !wired {
+                    ZStack {
+                        Circle().stroke(Color.white.opacity(0.15), lineWidth: 3.5)
+                        Circle().trim(from: 0, to: ring)
+                            .stroke(level > 20 ? Color.green : Color.red, style: StrokeStyle(lineWidth: 3.5, lineCap: .round))
+                            .rotationEffect(.degrees(-90))
+                        Text("\(level)")
+                            .font(.system(size: 11, weight: .bold, design: .rounded))
                             .monospacedDigit()
                             .foregroundStyle(.white)
-                            .contentTransition(.numericText())
                     }
-                    .transition(.opacity)
+                    .frame(width: 32, height: 32)
+                    .transition(.opacity.combined(with: .scale(scale: 0.8)))
+                } else if wired {
+                    Image(systemName: "checkmark.circle.fill")
+                        .font(.system(size: 18, weight: .semibold))
+                        .foregroundStyle(.green)
+                        .opacity(arrived ? 1 : 0)
                 }
             }
-            .frame(width: HatchActivityPill.wing, alignment: .trailing)
-            .padding(.trailing, 4)
-            .opacity(arrived ? 1 : 0)
+            .padding(.horizontal, 14)
+            .padding(.top, 2)
+            .padding(.bottom, 12)
         }
-        .frame(height: height, alignment: .center)
+        .frame(width: Self.width(notch: notchWidth))
         .accessibilityElement(children: .ignore)
         .accessibilityLabel(wired ? "EarPods plugged in" : "\(device?.name ?? "Headphones") connected\(level.map { ", \($0) percent" } ?? "")")
-        .onAppear { withAnimation(.spring(response: 0.5, dampingFraction: 0.75).delay(0.15)) { arrived = true } }
-        .animation(.easeOut(duration: 0.8), value: level)
-        .transition(.opacity.combined(with: .scale(scale: 0.96, anchor: .top)))
+        .onAppear {
+            withAnimation(.spring(response: 0.5, dampingFraction: 0.78).delay(0.2)) { arrived = true }
+            withAnimation(.easeOut(duration: 0.9).delay(0.45)) { ring = Double(level ?? 0) / 100 }
+        }
+        .onChange(of: level) { _, new in withAnimation(.easeOut(duration: 0.8)) { ring = Double(new ?? 0) / 100 } }
+        .transition(.asymmetric(insertion: .opacity.combined(with: .scale(scale: 0.94, anchor: .top)),
+                                removal: .opacity.combined(with: .scale(scale: 0.97, anchor: .top))))
+    }
+
+    private var sideText: String? {
+        guard let device, device.left != nil || device.right != nil else { return nil }
+        let l = device.left.map { "L \($0)%" } ?? ""
+        let r = device.right.map { "R \($0)%" } ?? ""
+        return [l, r].filter { !$0.isEmpty }.joined(separator: "  ")
     }
 
     @ViewBuilder private var model: some View {
         if wired {
-            Image(systemName: "earpods").font(.system(size: 15, weight: .medium)).foregroundStyle(.white)
+            Image(systemName: "earpods").font(.system(size: 30, weight: .regular)).foregroundStyle(.white)
+                .symbolEffect(.bounce, value: arrived)
         } else if let device, !device.looksLikeEarbuds {
-            Image(systemName: device.symbol).font(.system(size: 15, weight: .medium)).foregroundStyle(.white)
+            Image(systemName: device.symbol).font(.system(size: 28, weight: .regular)).foregroundStyle(.white)
+                .symbolEffect(.bounce, value: arrived)
         } else if let video = ConnectVideo.url {
             ConnectVideoView(url: video)
         } else {
-            Image(systemName: "earbuds").font(.system(size: 15, weight: .medium)).foregroundStyle(.white)
+            EarbudsSceneView()
         }
     }
 }
