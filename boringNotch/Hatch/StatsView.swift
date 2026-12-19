@@ -14,7 +14,7 @@ import SwiftUI
 enum StatusStyle {
     static let gap: CGFloat = 8
     static let radius: CGFloat = 18              // concentric with the open notch corners
-    static let inset: CGFloat = 14
+    static let inset: CGFloat = 12
     static let card = Color.white.opacity(0.06)
     static let track = Color.white.opacity(0.1)
     static let dotOff = Color.white.opacity(0.08)
@@ -93,12 +93,12 @@ private struct BigNumber: View {
     var body: some View {
         HStack(alignment: .firstTextBaseline, spacing: 1) {
             Text("\(Int((value * 100).rounded()))")
-                .font(.system(size: 30, weight: .semibold, design: .rounded))
+                .font(.system(size: 26, weight: .semibold, design: .rounded))
                 .monospacedDigit()
                 .contentTransition(.numericText(value: value))
                 .animation(StatusStyle.spring, value: value)
             Text("%")
-                .font(.system(size: 15, weight: .semibold, design: .rounded))
+                .font(.system(size: 13, weight: .semibold, design: .rounded))
                 .foregroundStyle(StatusStyle.secondary)
         }
         .foregroundStyle(.white)
@@ -130,13 +130,14 @@ private struct BatteriesCard: View {
     @State private var devices: [BluetoothBattery] = []
     @State private var refreshTask: Task<Void, Never>?
 
-    /// Only things with a battery (wired EarPods never show up here).
-    private var shown: [BluetoothBattery] { Array(devices.filter { $0.level != nil }.prefix(2)) }
+    /// The Mac plus whatever single device is connected that has a battery
+    /// (wired EarPods have none, so they never show here).
+    private var shown: [BluetoothBattery] { Array(devices.filter { $0.level != nil }.prefix(1)) }
 
     var body: some View {
         StatusCard(index: 0) {
             StatusHeader(symbol: "battery.100percent", title: "Batteries", tint: .green)
-            Spacer(minLength: 8)
+            Spacer(minLength: 6)
             HStack(spacing: 0) {
                 StatusRing(symbol: "macbook", level: Int(battery.levelBattery.rounded()), charging: battery.isCharging)
                     .frame(maxWidth: .infinity)
@@ -172,8 +173,8 @@ private struct StatusRing: View {
     var stale = false
 
     @State private var fill: Double = 0
-    private let size: CGFloat = 56
-    private let line: CGFloat = 5.5
+    private let size: CGFloat = 44
+    private let line: CGFloat = 4.5
 
     private var tint: Color {
         guard let level else { return .gray }
@@ -181,7 +182,7 @@ private struct StatusRing: View {
     }
 
     var body: some View {
-        VStack(spacing: 7) {
+        VStack(spacing: 5) {
             ZStack {
                 Circle().stroke(StatusStyle.track, lineWidth: line)
                 Circle()
@@ -189,7 +190,7 @@ private struct StatusRing: View {
                     .stroke(tint.opacity(stale ? 0.45 : 1), style: StrokeStyle(lineWidth: line, lineCap: .round))
                     .rotationEffect(.degrees(-90))
                 Image(systemName: symbol)
-                    .font(.system(size: 20, weight: .medium))
+                    .font(.system(size: 16, weight: .medium))
                     .foregroundStyle(.white.opacity(stale ? 0.5 : 1))
             }
             .frame(width: size, height: size)
@@ -201,7 +202,7 @@ private struct StatusRing: View {
                         .transition(.scale.combined(with: .opacity))
                 }
                 Text(level.map { "\($0)%" } ?? "–")
-                    .font(.system(size: 14, weight: .semibold, design: .rounded))
+                    .font(.system(size: 12.5, weight: .semibold, design: .rounded))
                     .monospacedDigit()
                     .foregroundStyle(.white.opacity(stale ? 0.5 : 1))
                     .contentTransition(.numericText())
@@ -225,9 +226,9 @@ private struct CPUCard: View {
                 .padding(.top, 4)
             Spacer(minLength: 6)
             AreaHistory(values: stats.cpuHistory, tint: StatusStyle.cpu)
-                .frame(height: 28)
+                .frame(height: 24)
             Spacer(minLength: 8)
-            Caption(text: "Peak \(percent(stats.cpuPeak))  ·  Avg \(percent(stats.cpuAverage))")
+            Caption(text: "Peak \(percent(stats.cpuPeak)) · Avg \(percent(stats.cpuAverage))")
         }
     }
 }
