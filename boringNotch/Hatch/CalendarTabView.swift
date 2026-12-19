@@ -2,9 +2,9 @@
 //  CalendarTabView.swift
 //  Hatch
 //
-//  The Calendar tab: a week strip on top, and below it everything on the
-//  picked day, events and reminders together. Today also lists overdue
-//  reminders. Ticking a reminder fills it, strikes it through and saves a
+//  The Calendar tab: the picked day's reminders and events on the left,
+//  a month on the right. Click any date to see it. Today also lists
+//  overdue reminders. Ticking a reminder fills it, strikes it through and saves a
 //  beat later (so a mis-click can be undone), synced through EventKit.
 //  Only reads while the tab is open.
 //
@@ -106,20 +106,28 @@ struct HatchCalendarView: View {
     @ObservedObject private var calendar = CalendarManager.shared
     @ObservedObject private var reminders = RemindersManager.shared
     @State private var selected = Calendar.current.startOfDay(for: Date())
-    @State private var weekOffset = 0
+    @State private var month = Calendar.current.dateInterval(of: .month, for: Date())?.start ?? Date()
 
     private var isToday: Bool { Calendar.current.isDateInToday(selected) }
 
     var body: some View {
-        VStack(spacing: 8) {
-            WeekStrip(selected: $selected, weekOffset: $weekOffset)
-            StatusCard(index: 0) {
+        HStack(alignment: .top, spacing: 16) {
+            VStack(alignment: .leading, spacing: 8) {
+                DayHeader(day: selected)
                 DayList(items: items, overdue: isToday ? overdue : [], isToday: isToday)
             }
+            .frame(maxWidth: .infinity, alignment: .leading)
+
+            VStack(spacing: 6) {
+                MonthHeader(month: $month)
+                MonthGrid(month: month, selected: $selected)
+            }
+            .frame(width: 178)
         }
-        .padding(.horizontal, 12)
-        .padding(.top, 2)
-        .padding(.bottom, 4)
+        .frame(maxWidth: .infinity)
+        .padding(.horizontal, 6)
+        .padding(.top, 4)
+        .padding(.bottom, 8)
         .onAppear {
             reminders.start()
             Task { await calendar.updateCurrentDate(selected) }
@@ -127,6 +135,9 @@ struct HatchCalendarView: View {
         .onDisappear { reminders.stop() }
         .onChange(of: selected) { _, day in
             Task { await calendar.updateCurrentDate(day) }
+            if let m = Calendar.current.dateInterval(of: .month, for: day)?.start, m != month {
+                withAnimation(StatusStyle.spring) { month = m }
+            }
         }
     }
 
@@ -146,72 +157,153 @@ struct HatchCalendarView: View {
     }
 }
 
-// MARK: - Week strip
+// MARK: - Headers
 
-private struct WeekStrip: View {
-    @Binding var selected: Date
-    @Binding var weekOffset: Int
+/// "SUN 20  W51", weekday and week in red like Apple's calendar.
+private struct DayHeader: View {
+    let day: Date
 
-    private var days: [Date] {
-        let cal = Calendar.current
-        let today = cal.startOfDay(for: Date())
-        let weekStart = cal.dateInterval(of: .weekOfYear, for: today)?.start ?? today
-        let start = cal.date(byAdding: .day, value: weekOffset * 7, to: weekStart) ?? weekStart
-        return (0..<7).compactMap { cal.date(byAdding: .day, value: $0, to: start) }
+    var body: some View {
+        HStack(alignment: .firstTextBaseline, spacing: 5) {
+            Text(day.formatted(.dateTime.weekday(.abbreviated)).uppercased())
+                .foregroundStyle(.red)
+            Text(day.formatted(.dateTime.day()))
+                .foregroundStyle(.white)
+                .contentTransition(.numericText())
+            Text("W\(Calendar.current.component(.weekOfYear, from: day))")
+                .foregroundStyle(.red.opacity(0.7))
+                .font(.system(size: 12, weight: .semibold))
+        }
+        .font(.system(size: 14, weight: .bold))
+        .animation(StatusStyle.spring, value: day)
+        .frame(height: 18)
     }
+}
+
+private struct MonthHeader: View {
+    @Binding var month: Date
 
     var body: some View {
         HStack(spacing: 2) {
-            arrow("chevron.left") { weekOffset -= 1 }
-            ForEach(days, id: \.self) { day in
-                DayCell(day: day, isSelected: Calendar.current.isDate(day, inSameDayAs: selected)) {
-                    withAnimation(StatusStyle.spring) { selected = day }
+            Button {
+                if let url = NSWorkspace.shared.urlForApplication(withBundleIdentifier: "com.apple.iCal") {
+                    NSWorkspace.shared.openApplication(at: url, configuration: .init())
                 }
-                .frame(maxWidth: .infinity)
+            } label: {
+                Image(systemName: "plus")
+                    .font(.system(size: 10, weight: .bold))
+                    .foregroundStyle(.white.opacity(0.8))
+                    .frame(width: 20, height: 18)
+                    .background(Circle().fill(Color.white.opacity(0.1)))
+                    .contentShape(Rectangle())
             }
-            arrow("chevron.right") { weekOffset += 1 }
+            .buttonStyle(.plain)
+            .help("New event in Calendar")
+
+            Spacer(minLength: 0)
+            arrow("chevron.left", by: -1)
+            arrow("chevron.right", by: 1)
+            Text(month.formatted(.dateTime.month(.abbreviated)).uppercased())
+                .font(.system(size: 13, weight: .bold))
+                .foregroundStyle(.red)
+                .frame(minWidth: 32, alignment: .trailing)
+                .contentTransition(.opacity)
         }
-        .animation(StatusStyle.spring, value: weekOffset)
+        .frame(height: 18)
     }
 
-    private func arrow(_ symbol: String, action: @escaping () -> Void) -> some View {
-        Button(action: action) {
+    private func arrow(_ symbol: String, by step: Int) -> some View {
+        Button {
+            withAnimation(StatusStyle.spring) {
+                month = Calendar.current.date(byAdding: .month, value: step, to: month) ?? month
+            }
+        } label: {
             Image(systemName: symbol)
                 .font(.system(size: 10, weight: .bold))
                 .foregroundStyle(StatusStyle.secondary)
-                .frame(width: 18, height: 30)
+                .frame(width: 18, height: 18)
                 .contentShape(Rectangle())
         }
         .buttonStyle(.plain)
     }
 }
 
-private struct DayCell: View {
+// MARK: - Month grid
+
+private struct MonthGrid: View {
+    let month: Date
+    @Binding var selected: Date
+
+    private let cal = Calendar.current
+    private let columns = Array(repeating: GridItem(.flexible(), spacing: 0), count: 7)
+
+    /// Leading blanks then the month's days, starting on the user's first weekday.
+    private var cells: [Date?] {
+        guard let range = cal.range(of: .day, in: .month, for: month) else { return [] }
+        let firstWeekday = cal.component(.weekday, from: month)
+        let blanks = (firstWeekday - cal.firstWeekday + 7) % 7
+        let days = range.compactMap { cal.date(byAdding: .day, value: $0 - 1, to: month) }
+        return Array(repeating: nil, count: blanks) + days
+    }
+
+    private var weekdaySymbols: [String] {
+        let s = cal.veryShortStandaloneWeekdaySymbols
+        let start = cal.firstWeekday - 1
+        return Array(s[start...] + s[..<start])
+    }
+
+    var body: some View {
+        LazyVGrid(columns: columns, spacing: 1) {
+            ForEach(Array(weekdaySymbols.enumerated()), id: \.offset) { _, symbol in
+                Text(symbol)
+                    .font(.system(size: 10, weight: .semibold))
+                    .foregroundStyle(StatusStyle.secondary)
+                    .frame(height: 14)
+            }
+            ForEach(Array(cells.enumerated()), id: \.offset) { _, day in
+                if let day {
+                    DayDot(day: day, isSelected: cal.isDate(day, inSameDayAs: selected)) {
+                        withAnimation(StatusStyle.spring) { selected = cal.startOfDay(for: day) }
+                    }
+                } else {
+                    Color.clear.frame(height: 18)
+                }
+            }
+        }
+        .id(month)
+        .transition(.opacity)
+    }
+}
+
+private struct DayDot: View {
     let day: Date
     let isSelected: Bool
     let action: () -> Void
 
     private var isToday: Bool { Calendar.current.isDateInToday(day) }
+    private var isWeekend: Bool { Calendar.current.isDateInWeekend(day) }
 
     var body: some View {
         Button(action: action) {
-            VStack(spacing: 2) {
-                Text(day.formatted(.dateTime.weekday(.narrow)))
-                    .font(.system(size: 9.5, weight: .semibold))
-                    .foregroundStyle(isToday ? Color.red : StatusStyle.secondary)
-                Text(day.formatted(.dateTime.day()))
-                    .font(.system(size: 13, weight: .semibold, design: .rounded))
-                    .monospacedDigit()
-                    .foregroundStyle(isSelected ? (isToday ? .white : .black) : (isToday ? Color.red : .white))
-                    .frame(width: 24, height: 24)
-                    .background {
-                        if isSelected {
-                            Circle().fill(isToday ? Color.red : Color.white)
-                                .transition(.scale(scale: 0.6).combined(with: .opacity))
-                        }
+            Text(day.formatted(.dateTime.day()))
+                .font(.system(size: 11, weight: .semibold, design: .rounded))
+                .monospacedDigit()
+                .foregroundStyle(isToday ? .white : (isWeekend ? .white.opacity(0.45) : .white))
+                .frame(width: 19, height: 19)
+                .background {
+                    if isToday {
+                        Circle().fill(Color.red)
+                    } else if isSelected {
+                        Circle().fill(Color.white.opacity(0.16))
+                            .transition(.scale(scale: 0.6).combined(with: .opacity))
                     }
-            }
-            .contentShape(Rectangle())
+                }
+                .overlay {
+                    if isToday && isSelected { Circle().strokeBorder(.white.opacity(0.9), lineWidth: 1.2) }
+                }
+                .frame(maxWidth: .infinity)
+                .frame(height: 18)
+                .contentShape(Rectangle())
         }
         .buttonStyle(.plain)
         .accessibilityLabel(day.formatted(date: .complete, time: .omitted))
@@ -239,7 +331,7 @@ private struct DayList: View {
             .transition(.opacity)
         } else {
             ScrollView(.vertical, showsIndicators: false) {
-                VStack(alignment: .leading, spacing: 7) {
+                VStack(alignment: .leading, spacing: 4) {
                     ForEach(overdue) { r in
                         OverdueRow(item: r)
                             .transition(.opacity.combined(with: .move(edge: .leading)))
@@ -262,30 +354,42 @@ private struct DayList: View {
     }
 }
 
+private let rowRadius: CGFloat = 8
+
+/// A tinted block with a colour bar: title over "15:00 – 15:45".
 private struct EventLine: View {
     let event: EventModel
 
+    private var tint: Color { Color(nsColor: event.calendar.color) }
+    private var ended: Bool { event.eventStatus == .ended }
+
     var body: some View {
-        HStack(spacing: 8) {
-            Capsule()
-                .fill(Color(nsColor: event.calendar.color))
-                .frame(width: 3, height: 16)
-            Text(event.title)
-                .font(.system(size: 12.5, weight: .medium))
-                .foregroundStyle(.white.opacity(event.eventStatus == .ended ? 0.45 : 1))
-                .lineLimit(1)
-            Spacer(minLength: 6)
-            Text(timeText)
-                .font(.system(size: 11, weight: .medium))
-                .monospacedDigit()
-                .foregroundStyle(StatusStyle.secondary)
+        HStack(spacing: 7) {
+            Capsule().fill(tint).frame(width: 3)
+            VStack(alignment: .leading, spacing: 0) {
+                Text(event.title)
+                    .font(.system(size: 12, weight: .semibold))
+                    .lineLimit(1)
+                Text(timeText)
+                    .font(.system(size: 10.5, weight: .medium))
+                    .monospacedDigit()
+                    .opacity(0.85)
+            }
+            .foregroundStyle(Color(nsColor: event.calendar.color.blended(withFraction: 0.25, of: .white) ?? event.calendar.color))
+            Spacer(minLength: 0)
         }
-        .padding(.leading, 6)
+        .padding(.vertical, 4)
+        .padding(.leading, 5)
+        .padding(.trailing, 8)
+        .background(RoundedRectangle(cornerRadius: rowRadius, style: .continuous).fill(tint.opacity(0.16)))
+        .opacity(ended ? 0.5 : 1)
     }
 
     private var timeText: String {
         if event.isAllDay { return "All day" }
-        return event.start.formatted(date: .omitted, time: .shortened)
+        let start = event.start.formatted(date: .omitted, time: .shortened)
+        let end = event.end.formatted(date: .omitted, time: .shortened)
+        return "\(start) – \(end)"
     }
 }
 
@@ -296,24 +400,17 @@ private struct ReminderLine: View {
     @State private var pending: Task<Void, Never>?
 
     private var completed: Bool { if case .reminder(let c) = event.type { return c } else { return false } }
+    private var hasTime: Bool { !Calendar.current.dateComponents([.hour, .minute], from: event.start).isMidnight }
 
     var body: some View {
-        HStack(spacing: 8) {
-            CheckCircle(on: done || completed, color: Color(nsColor: event.calendar.color), action: toggle)
-            Text(event.title)
-                .font(.system(size: 12.5, weight: .medium))
-                .foregroundStyle(.white.opacity(done || completed ? 0.4 : 1))
-                .strikethrough(done || completed, color: .white.opacity(0.4))
-                .lineLimit(1)
-            Spacer(minLength: 6)
-            if !Calendar.current.dateComponents([.hour, .minute], from: event.start).isMidnight {
-                Text(event.start.formatted(date: .omitted, time: .shortened))
-                    .font(.system(size: 11, weight: .medium))
-                    .monospacedDigit()
-                    .foregroundStyle(event.start < Date() && !(done || completed) ? Color.red : StatusStyle.secondary)
-            }
-        }
-        .animation(.spring(response: 0.3, dampingFraction: 0.8), value: done)
+        ReminderRowShell(
+            title: event.title,
+            color: Color(nsColor: event.calendar.color),
+            on: done || completed,
+            trailing: hasTime ? event.start.formatted(date: .omitted, time: .shortened) : nil,
+            trailingRed: hasTime && event.start < Date() && !(done || completed),
+            action: toggle
+        )
     }
 
     private func toggle() {
@@ -335,33 +432,59 @@ private struct OverdueRow: View {
     @State private var pending: Task<Void, Never>?
 
     var body: some View {
-        HStack(spacing: 8) {
-            CheckCircle(on: done, color: item.color) {
-                done.toggle()
-                pending?.cancel()
-                guard done else { return }
-                pending = Task { @MainActor in
-                    try? await Task.sleep(for: .seconds(1.1))
-                    guard !Task.isCancelled else { return }
-                    RemindersManager.shared.complete(item)
-                }
+        ReminderRowShell(
+            title: item.title,
+            color: item.color,
+            on: done,
+            trailing: item.due?.formatted(.relative(presentation: .named)),
+            trailingRed: !done,
+            flagged: item.flagged
+        ) {
+            done.toggle()
+            pending?.cancel()
+            guard done else { return }
+            pending = Task { @MainActor in
+                try? await Task.sleep(for: .seconds(1.1))
+                guard !Task.isCancelled else { return }
+                RemindersManager.shared.complete(item)
             }
-            Text(item.title)
-                .font(.system(size: 12.5, weight: .medium))
-                .foregroundStyle(.white.opacity(done ? 0.4 : 1))
-                .strikethrough(done, color: .white.opacity(0.4))
+        }
+    }
+}
+
+private struct ReminderRowShell: View {
+    let title: String
+    let color: Color
+    let on: Bool
+    let trailing: String?
+    var trailingRed = false
+    var flagged = false
+    let action: () -> Void
+
+    var body: some View {
+        HStack(spacing: 7) {
+            CheckCircle(on: on, color: color, action: action)
+            Text(title)
+                .font(.system(size: 12, weight: .semibold))
+                .foregroundStyle(.white.opacity(on ? 0.4 : 1))
+                .strikethrough(on, color: .white.opacity(0.4))
                 .lineLimit(1)
-            if item.flagged {
+            if flagged {
                 Image(systemName: "flag.fill").font(.system(size: 9, weight: .semibold)).foregroundStyle(.orange)
             }
             Spacer(minLength: 6)
-            if let due = item.due {
-                Text(due.formatted(.relative(presentation: .named)))
-                    .font(.system(size: 11, weight: .medium))
-                    .foregroundStyle(done ? StatusStyle.secondary : Color.red)
+            if let trailing {
+                Text(trailing)
+                    .font(.system(size: 10.5, weight: .medium))
+                    .monospacedDigit()
+                    .foregroundStyle(trailingRed ? Color.red : StatusStyle.secondary)
+                    .lineLimit(1)
             }
         }
-        .animation(.spring(response: 0.3, dampingFraction: 0.8), value: done)
+        .padding(.vertical, 6)
+        .padding(.horizontal, 7)
+        .background(RoundedRectangle(cornerRadius: rowRadius, style: .continuous).fill(Color.white.opacity(0.07)))
+        .animation(.spring(response: 0.3, dampingFraction: 0.8), value: on)
     }
 }
 
@@ -373,13 +496,13 @@ private struct CheckCircle: View {
     var body: some View {
         Button(action: action) {
             ZStack {
-                Circle().strokeBorder(on ? color : Color.white.opacity(0.35), lineWidth: 1.5)
+                Circle().strokeBorder(on ? color : color.opacity(0.9), lineWidth: 1.5)
                 if on {
-                    Circle().fill(color).padding(3.5)
+                    Circle().fill(color).padding(3)
                         .transition(.scale(scale: 0.3).combined(with: .opacity))
                 }
             }
-            .frame(width: 16, height: 16)
+            .frame(width: 15, height: 15)
             .contentShape(Circle())
         }
         .buttonStyle(.plain)
