@@ -839,16 +839,38 @@ func lighterColor(from nsColor: NSColor, amount: CGFloat = 0.14) -> Color {
 
 struct About: View {
     @State private var showBuildNumber: Bool = false
-    let updaterController: SPUStandardUpdaterController
+    let updaterController: SPUStandardUpdaterController   // kept for the call site; Hatch updates through git
     @Environment(\.openWindow) var openWindow
+
+    static let releaseName = "First Crack"
+    static let repoURL = URL(string: "https://github.com/PRODHOSH/hatch")!
+
     var body: some View {
-        VStack {
+        VStack(spacing: 0) {
             Form {
+                Section {
+                    HStack(spacing: 14) {
+                        Image("HatchLogo")
+                            .resizable()
+                            .interpolation(.high)
+                            .frame(width: 56, height: 56)
+                            .shadow(color: .black.opacity(0.2), radius: 6, y: 3)
+                        VStack(alignment: .leading, spacing: 2) {
+                            Text("Hatch")
+                                .font(.system(size: 20, weight: .bold))
+                            Text("Your notch, but useful.")
+                                .foregroundStyle(.secondary)
+                        }
+                        Spacer()
+                    }
+                    .padding(.vertical, 4)
+                }
+
                 Section {
                     HStack {
                         Text("Release name")
                         Spacer()
-                        Text(Defaults[.releaseName])
+                        Text(About.releaseName)
                             .foregroundStyle(.secondary)
                     }
                     HStack {
@@ -858,9 +880,10 @@ struct About: View {
                             Text("(\(Bundle.main.buildVersionNumber ?? ""))")
                                 .foregroundStyle(.secondary)
                         }
-                        Text(Bundle.main.releaseVersionNumber ?? "unkown")
+                        Text(Bundle.main.releaseVersionNumber ?? "unknown")
                             .foregroundStyle(.secondary)
                     }
+                    .contentShape(Rectangle())
                     .onTapGesture {
                         withAnimation {
                             showBuildNumber.toggle()
@@ -870,31 +893,36 @@ struct About: View {
                     Text("Version info")
                 }
 
-                UpdaterSettingsView(updater: updaterController.updater)
-
-                HStack(spacing: 30) {
-                    Spacer(minLength: 0)
+                Section {
+                    HStack {
+                        Text("Updates")
+                        Spacer()
+                        Text("Pull the repo and rebuild")
+                            .foregroundStyle(.secondary)
+                    }
                     Button {
-                        if let url = URL(string: "https://github.com/TheBoredTeam/boring.notch") {
-                            NSWorkspace.shared.open(url)
-                        }
+                        NSWorkspace.shared.open(About.repoURL)
                     } label: {
-                        VStack(spacing: 5) {
+                        HStack {
                             Image("Github")
                                 .resizable()
                                 .aspectRatio(contentMode: .fit)
-                                .frame(width: 18)
-                            Text("GitHub")
+                                .frame(width: 16)
+                            Text("PRODHOSH/hatch on GitHub")
+                            Spacer()
+                            Image(systemName: "arrow.up.right")
+                                .foregroundStyle(.secondary)
                         }
                         .contentShape(Rectangle())
                     }
-                    Spacer(minLength: 0)
+                    .buttonStyle(.plain)
                 }
-                .buttonStyle(PlainButtonStyle())
             }
+            .formStyle(.grouped)
+
             VStack(spacing: 0) {
                 Divider()
-                Text("Made with 🫶🏻 by not so boring not.people")
+                Text("Made by Prodhosh. Built on Boring Notch by TheBoredTeam.")
                     .foregroundStyle(.secondary)
                     .padding(.top, 5)
                     .padding(.bottom, 7)
@@ -902,13 +930,6 @@ struct About: View {
                     .padding(.horizontal, 10)
             }
             .frame(maxWidth: .infinity, alignment: .center)
-        }
-        .toolbar {
-            //            Button("Welcome window") {
-            //                openWindow(id: "onboarding")
-            //            }
-            //            .controlSize(.extraLarge)
-            CheckForUpdatesView(updater: updaterController.updater)
         }
         .navigationTitle("About")
     }
