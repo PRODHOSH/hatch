@@ -38,41 +38,63 @@ struct ClipboardView: View {
     }
 
     private func row(_ item: ClipboardManager.Item) -> some View {
-        Button {
-            clipboard.copy(item)
-            withAnimation(.smooth(duration: 0.2)) { justCopied = item.id }
-            DispatchQueue.main.asyncAfter(deadline: .now() + 1.2) {
-                withAnimation(.smooth(duration: 0.2)) { if justCopied == item.id { justCopied = nil } }
-            }
-        } label: {
-            HStack(spacing: 10) {
-                Text(item.text.replacingOccurrences(of: "\n", with: " "))
-                    .font(.system(size: 12, weight: .medium))
-                    .lineLimit(1)
-                    .truncationMode(.tail)
-                    .foregroundStyle(.white)
-                Spacer(minLength: 8)
-                if justCopied == item.id {
-                    Image(systemName: "checkmark")
-                        .font(.system(size: 11, weight: .bold))
-                        .foregroundStyle(.green)
-                        .transition(.opacity.combined(with: .scale(scale: 0.8)))
-                } else {
-                    Text(item.copiedAt, style: .relative)
-                        .font(.system(size: 10, weight: .medium))
-                        .monospacedDigit()
-                        .foregroundStyle(.gray)
-                }
-            }
-            .padding(.horizontal, 10)
-            .padding(.vertical, 7)
-            .background(RoundedRectangle(cornerRadius: 8, style: .continuous).fill(Color.white.opacity(0.06)))
-            .contentShape(Rectangle())
+        let copied = justCopied == item.id
+        return HStack(spacing: 10) {
+            Text(item.text.replacingOccurrences(of: "\n", with: " "))
+                .font(.system(size: 12, weight: .medium))
+                .lineLimit(1)
+                .truncationMode(.tail)
+                .foregroundStyle(.white)
+            Spacer(minLength: 8)
+            Text(item.copiedAt, style: .relative)
+                .font(.system(size: 10, weight: .medium))
+                .monospacedDigit()
+                .foregroundStyle(.gray)
+                .lineLimit(1)
+            CopyButton(copied: copied) { copy(item) }
         }
-        .buttonStyle(.plain)
+        .padding(.leading, 10)
+        .padding(.trailing, 5)
+        .padding(.vertical, 4)
+        .background(RoundedRectangle(cornerRadius: 8, style: .continuous).fill(Color.white.opacity(0.06)))
+        .contentShape(Rectangle())
+        .onTapGesture { copy(item) }
         .contextMenu {
+            Button("Copy") { copy(item) }
             Button("Remove") { clipboard.remove(item) }
             Button("Clear all") { clipboard.clear() }
         }
+    }
+
+    private func copy(_ item: ClipboardManager.Item) {
+        clipboard.copy(item)
+        // The copied item moves to the top with a new id; mark that one.
+        let newID = clipboard.items.first?.id
+        withAnimation(.smooth(duration: 0.2)) { justCopied = newID }
+        DispatchQueue.main.asyncAfter(deadline: .now() + 1.2) {
+            withAnimation(.smooth(duration: 0.2)) { if justCopied == newID { justCopied = nil } }
+        }
+    }
+}
+
+private struct CopyButton: View {
+    let copied: Bool
+    let action: () -> Void
+    @State private var hovering = false
+
+    var body: some View {
+        Button(action: action) {
+            Image(systemName: copied ? "checkmark" : "doc.on.doc")
+                .font(.system(size: 11, weight: .semibold))
+                .foregroundStyle(copied ? Color.green : (hovering ? .white : .gray))
+                .contentTransition(.symbolEffect(.replace))
+                .frame(width: 26, height: 22)
+                .background(RoundedRectangle(cornerRadius: 6, style: .continuous)
+                    .fill(Color.white.opacity(hovering ? 0.12 : 0)))
+        }
+        .buttonStyle(.plain)
+        .onHover { hovering = $0 }
+        .help("Copy")
+        .accessibilityLabel(copied ? "Copied" : "Copy")
     }
 }
