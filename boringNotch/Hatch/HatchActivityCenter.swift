@@ -21,7 +21,40 @@ final class HatchActivityCenter: ObservableObject {
     static let shared = HatchActivityCenter()
 
     @Published private(set) var current: HatchActivity?
+    @Published private(set) var deviceCard: DeviceCardState?
     private var hideTask: Task<Void, Never>?
+    private var cardTask: Task<Void, Never>?
+
+    struct DeviceCardState: Equatable {
+        var id = UUID()
+        let name: String
+        let device: BluetoothBattery?
+    }
+
+    /// Fill in the battery once it's known, without replaying the entrance.
+    func updateDeviceCard(device: BluetoothBattery) {
+        guard let card = deviceCard else { return }
+        withAnimation(.smooth(duration: 0.3)) {
+            deviceCard = DeviceCardState(id: card.id, name: card.name, device: device)
+        }
+    }
+
+    /// The bigger "connected" card that drops out of the notch.
+    func showDeviceCard(name: String, device: BluetoothBattery?, for duration: TimeInterval = 4) {
+        cardTask?.cancel()
+        let state = DeviceCardState(name: name, device: device)
+        withAnimation(.spring(response: 0.48, dampingFraction: 0.8)) {
+            current = nil
+            deviceCard = state
+        }
+        cardTask = Task { [weak self] in
+            try? await Task.sleep(for: .seconds(duration))
+            guard !Task.isCancelled else { return }
+            withAnimation(.spring(response: 0.42, dampingFraction: 0.95)) {
+                if self?.deviceCard?.id == state.id { self?.deviceCard = nil }
+            }
+        }
+    }
 
     private init() {}
 
