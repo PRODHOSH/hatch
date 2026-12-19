@@ -149,10 +149,10 @@ class BoringViewCoordinator: ObservableObject {
                             let granted = await XPCHelperClient.shared.ensureAccessibilityAuthorization(promptIfNeeded: true)
                             if Task.isCancelled { return }
 
+                            // Hatch: keep the setting on even without access; the
+                            // accessibility observer starts the HUD once it's granted.
                             if granted {
                                 await MediaKeyInterceptor.shared.start()
-                            } else {
-                                Defaults[.hudReplacement] = false
                             }
                         }
                     } else {
@@ -163,6 +163,13 @@ class BoringViewCoordinator: ObservableObject {
 
         Task { @MainActor in
             helloAnimationRunning = firstLaunch
+
+            // Hatch: earlier builds could switch the notch HUD off when access was
+            // missing. Turn it back on once; after that the user's choice stands.
+            if !UserDefaults.standard.bool(forKey: "hatchHUDResetDone") {
+                UserDefaults.standard.set(true, forKey: "hatchHUDResetDone")
+                Defaults[.hudReplacement] = true
+            }
 
             // Hatch: the notch HUDs are on by default. Without Accessibility
             // access, ask once (after onboarding) and start as soon as it's
