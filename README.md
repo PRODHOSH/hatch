@@ -15,7 +15,7 @@
 </p>
 
 <p align="center">
-  <img src="docs/screenshots/demo.gif" width="720" alt="Hatch in use: Money Trees on Home, Calendar, Focus, Status, EarPods and Realme buds connecting, and the Sound HUD">
+  <img src="docs/screenshots/demo.gif" width="720" alt="Hatch in use: Money Trees on Home, Calendar, Status, EarPods and Realme buds connecting, and the Sound HUD">
 </p>
 
 <p align="center">
@@ -27,11 +27,11 @@
 
 ## Why
 
-Apps that do this well, like Droppy and Alcove, cost money. The free ones I tried kept my Mac awake doing nothing. I wanted the bits I use every day (my music, my calendar, a focus timer, my earbuds' battery) without paying for it in money or in battery. So I built Hatch for myself, and it's free for you too.
+Apps that do this well, like Droppy and Alcove, cost money. The free ones I tried kept my Mac awake doing nothing. I wanted the bits I use every day (my music, my calendar, my earbuds' battery) without paying for it in money or in battery. So I built Hatch for myself, and it's free for you too.
 
 ## Features
 
-Move the pointer to the notch to open Hatch. Tabs on the left (**Home**, **Calendar**, **Focus**, **Status**), quick buttons on the right (screenshot, record, keep awake). When it's closed, small pills beside the notch tell you what's going on.
+Move the pointer to the notch to open Hatch. Tabs on the left (**Home**, **Calendar**, **Status**), quick buttons on the right (screenshot, record, keep awake). When it's closed, small pills beside the notch tell you what's going on.
 
 <table>
 <tr>
@@ -55,16 +55,12 @@ Move the pointer to the notch to open Hatch. Tabs on the left (**Home**, **Calen
 <td width="55%"><img src="docs/screenshots/calendar.png" alt="Calendar: today's reminders and events next to a month grid"></td>
 </tr>
 <tr>
-<td><h3>Focus timer</h3>Pick Focus or Break and tap a length. The countdown sits beside the notch while you work, and a chime tells you when it's done.</td>
-<td width="55%"><img src="docs/screenshots/focus.png" alt="Focus: Focus or Break, with one-tap lengths"></td>
-</tr>
-<tr>
 <td><h3>Status</h3>Mac and earbud battery, CPU and memory. Measured only while this tab is open.</td>
 <td width="55%"><img src="docs/screenshots/status.png" alt="Status: battery rings, CPU graph and memory bar"></td>
 </tr>
 <tr>
-<td><h3>Little pills</h3>The timer, your earbuds, a screenshot copied to the clipboard, a recording in progress. All the same small size, so nothing jumps around.</td>
-<td width="55%"><img src="docs/screenshots/pills.png" alt="Closed notch pills: focus timer, AirPods battery, screenshot copied, recording"></td>
+<td><h3>Little pills</h3>Your earbuds, a screenshot copied to the clipboard, a recording in progress. All the same small size, so nothing jumps around.</td>
+<td width="55%"><img src="docs/screenshots/pills.png" alt="Closed notch pills: AirPods battery, screenshot copied, recording"></td>
 </tr>
 </table>
 
@@ -89,7 +85,6 @@ Hatch only reacts:
 
 - **Events, not polling.** Spotify, Now Playing, audio output and Claude Code tell Hatch when something changes. Between events nothing runs.
 - **Only while you look.** CPU and memory are sampled while the Status tab is open, and stop when you close it.
-- **Timers are one date.** The focus timer stores when it ends. The countdown is drawn only while it's on screen.
 - **Animations stop.** The earbud model and the progress bar draw while they move, then go still.
 - **Heavy work is lazy.** Bluetooth battery is read once when a device connects, not on a loop.
 

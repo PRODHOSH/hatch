@@ -30,7 +30,6 @@ public enum NotchViews {
     case stats
     case clipboard
     case reminders
-    case focus
 }
 
 enum SettingsEnum {
