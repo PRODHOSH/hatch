@@ -180,7 +180,15 @@ class BoringViewCoordinator: ObservableObject {
                     await MediaKeyInterceptor.shared.start(promptIfNeeded: false)
                 } else if !firstLaunch {
                     let granted = await XPCHelperClient.shared.ensureAccessibilityAuthorization(promptIfNeeded: true)
-                    if granted { await MediaKeyInterceptor.shared.start(promptIfNeeded: false) }
+                    if granted {
+                        await MediaKeyInterceptor.shared.start(promptIfNeeded: false)
+                    } else if !UserDefaults.standard.bool(forKey: "hatchOpenedAccessibilityPane") {
+                        // The system prompt doesn't always appear; open the right page once.
+                        UserDefaults.standard.set(true, forKey: "hatchOpenedAccessibilityPane")
+                        if let url = URL(string: "x-apple.systempreferences:com.apple.preference.security?Privacy_Accessibility") {
+                            NSWorkspace.shared.open(url)
+                        }
+                    }
                 }
             }
         }

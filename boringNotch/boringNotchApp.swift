@@ -29,7 +29,7 @@ struct DynamicNotchApp: App {
     }
 
     var body: some Scene {
-        MenuBarExtra("boring.notch", systemImage: "sparkle", isInserted: $showMenuBarIcon) {
+        MenuBarExtra("Hatch", systemImage: "oval.portrait.fill", isInserted: $showMenuBarIcon) {
             Button("Settings") {
                 DispatchQueue.main.async {
                     SettingsWindowController.shared.showWindow()
@@ -287,7 +287,6 @@ class AppDelegate: NSObject, NSApplicationDelegate {
             }
         }
         AudioOutputWatcher.shared.start()
-        CallWatcher.shared.start()
         ClaudeSessionWatcher.shared.start()
 
         NotificationCenter.default.addObserver(

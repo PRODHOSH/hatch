@@ -32,8 +32,6 @@ I made it because the polished notch apps cost money and the free one I tried dr
 
 **HUDs.** Volume, brightness and keyboard backlight show in the notch instead of the system overlay. It needs Accessibility access once.
 
-**Calls.** While you're on a call in FaceTime (which also carries your iPhone calls), Zoom, Teams, WhatsApp, Discord or Slack, the notch shows a green pill with a running timer, and how long it lasted when you hang up.
-
 **Cleaner.** Settings → Cleaner removes an app together with the files it leaves behind in your Library, or clears big caches and logs. You review the list first, and everything goes to the Bin, never straight to deletion. Apple's apps and system folders are off limits.
 
 **Earphones.** Connect Bluetooth earbuds and the notch drops into a card with a 3D pair spinning in and the battery filling up, for any brand, not just AirPods. Want your own animation? Put a square clip with a black background at `~/.hatch/earbuds.mp4` and Hatch plays that instead. Wired EarPods, through the headphone jack or USB-C, get a smaller pill with the EarPods symbol. The player's last button shows where sound is going (laptop, earbuds, AirPods, TV) and switches it.
@@ -106,7 +104,7 @@ The very first time, Hatch takes up to a minute to notice the new `~/.hatch` fol
 
 ## Not there yet
 
-- **Ringing calls.** macOS gives other apps no way to see a call ringing, so the call pill starts once you pick up.
+- **Calls.** macOS gives other apps no way to see a call, and guessing from the microphone mistook voice chats for calls, so there's no call pill.
 - **A download.** There's no signed DMG yet; build it as described above.
 
 ## Where the code lives

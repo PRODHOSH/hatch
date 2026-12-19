@@ -9,6 +9,9 @@ import AppKit
 import ApplicationServices
 import Defaults
 import AVFoundation
+import os
+
+private let hudLog = Logger(subsystem: "com.prodhosh.hatch", category: "hud")
 
 private let kSystemDefinedEventType = CGEventType(rawValue: 14)!
 
@@ -55,6 +58,7 @@ final class MediaKeyInterceptor {
         
         // Check accessibility authorization
         let authorized = await XPCHelperClient.shared.isAccessibilityAuthorized()
+        hudLog.info("Accessibility authorized: \(authorized, privacy: .public)")
         if !authorized {
             if promptIfNeeded {
                 let granted = await ensureAccessibilityAuthorization(promptIfNeeded: true)
@@ -78,6 +82,7 @@ final class MediaKeyInterceptor {
             userInfo: UnsafeMutableRawPointer(Unmanaged.passUnretained(self).toOpaque())
         )
         
+        hudLog.info("Media key tap \(self.eventTap == nil ? "could not be created" : "started", privacy: .public)")
         if let eventTap {
             runLoopSource = CFMachPortCreateRunLoopSource(kCFAllocatorDefault, eventTap, 0)
             if let runLoopSource {
