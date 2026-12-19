@@ -96,6 +96,17 @@ final class RemindersManager: ObservableObject {
         try? store.save(reminder, commit: true)
     }
 
+    /// Show a reminder in the Reminders app; falls back to just opening the app.
+    func open(_ id: String) {
+        if let item = store.calendarItem(withIdentifier: id), let ext = item.calendarItemExternalIdentifier,
+           let url = URL(string: "x-apple-reminderkit://REMCDReminder/\(ext)"), NSWorkspace.shared.open(url) {
+            return
+        }
+        if let app = NSWorkspace.shared.urlForApplication(withBundleIdentifier: "com.apple.reminders") {
+            NSWorkspace.shared.openApplication(at: app, configuration: .init())
+        }
+    }
+
     func isOverdue(_ item: TodayReminder) -> Bool {
         guard let due = item.due else { return false }
         return item.hasTime ? due < Date() : due < Calendar.current.startOfDay(for: Date())
@@ -387,6 +398,16 @@ private struct EventLine: View {
         .padding(.trailing, 8)
         .background(RoundedRectangle(cornerRadius: rowRadius, style: .continuous).fill(tint.opacity(0.16)))
         .opacity(ended ? 0.5 : 1)
+        .contentShape(RoundedRectangle(cornerRadius: rowRadius, style: .continuous))
+        .onTapGesture { openInCalendar() }
+        .help("Open in Calendar")
+    }
+
+    private func openInCalendar() {
+        if let url = URL(string: "ical://ekevent/\(event.id)?method=show&options=more"), NSWorkspace.shared.open(url) { return }
+        if let app = NSWorkspace.shared.urlForApplication(withBundleIdentifier: "com.apple.iCal") {
+            NSWorkspace.shared.openApplication(at: app, configuration: .init())
+        }
     }
 
     private var timeText: String {
@@ -413,6 +434,7 @@ private struct ReminderLine: View {
             on: done || completed,
             trailing: hasTime ? event.start.formatted(date: .omitted, time: .shortened) : nil,
             trailingRed: hasTime && event.start < Date() && !(done || completed),
+            open: { RemindersManager.shared.open(event.id) },
             action: toggle
         )
     }
@@ -442,7 +464,8 @@ private struct OverdueRow: View {
             on: done,
             trailing: item.due?.formatted(.relative(presentation: .named)),
             trailingRed: !done,
-            flagged: item.flagged
+            flagged: item.flagged,
+            open: { RemindersManager.shared.open(item.id) }
         ) {
             done.toggle()
             pending?.cancel()
@@ -456,6 +479,8 @@ private struct OverdueRow: View {
     }
 }
 
+/// A reminder row. Click it to unfold the full title and an
+/// "Open in Reminders" link; click again to fold it.
 private struct ReminderRowShell: View {
     let title: String
     let color: Color
@@ -463,31 +488,53 @@ private struct ReminderRowShell: View {
     let trailing: String?
     var trailingRed = false
     var flagged = false
+    let open: () -> Void
     let action: () -> Void
 
+    @State private var expanded = false
+
     var body: some View {
-        HStack(spacing: 7) {
-            CheckCircle(on: on, color: color, action: action)
-            Text(title)
-                .font(.system(size: 12, weight: .semibold))
-                .foregroundStyle(.white.opacity(on ? 0.4 : 1))
-                .strikethrough(on, color: .white.opacity(0.4))
-                .lineLimit(1)
-            if flagged {
-                Image(systemName: "flag.fill").font(.system(size: 9, weight: .semibold)).foregroundStyle(.orange)
+        VStack(alignment: .leading, spacing: 6) {
+            HStack(alignment: expanded ? .top : .center, spacing: 7) {
+                CheckCircle(on: on, color: color, action: action)
+                Text(title)
+                    .font(.system(size: 12, weight: .semibold))
+                    .foregroundStyle(.white.opacity(on ? 0.4 : 1))
+                    .strikethrough(on, color: .white.opacity(0.4))
+                    .lineLimit(expanded ? 4 : 1)
+                    .fixedSize(horizontal: false, vertical: expanded)
+                if flagged {
+                    Image(systemName: "flag.fill").font(.system(size: 9, weight: .semibold)).foregroundStyle(.orange)
+                }
+                Spacer(minLength: 6)
+                if let trailing {
+                    Text(trailing)
+                        .font(.system(size: 10.5, weight: .medium))
+                        .monospacedDigit()
+                        .foregroundStyle(trailingRed ? Color.red : StatusStyle.secondary)
+                        .lineLimit(1)
+                }
             }
-            Spacer(minLength: 6)
-            if let trailing {
-                Text(trailing)
-                    .font(.system(size: 10.5, weight: .medium))
-                    .monospacedDigit()
-                    .foregroundStyle(trailingRed ? Color.red : StatusStyle.secondary)
-                    .lineLimit(1)
+            if expanded {
+                Button(action: open) {
+                    HStack(spacing: 3) {
+                        Text("Open in Reminders")
+                        Image(systemName: "arrow.up.right")
+                    }
+                    .font(.system(size: 10.5, weight: .semibold))
+                    .foregroundStyle(color)
+                    .padding(.leading, 22)
+                    .contentShape(Rectangle())
+                }
+                .buttonStyle(.plain)
+                .transition(.opacity.combined(with: .move(edge: .top)))
             }
         }
         .padding(.vertical, 5)
         .padding(.horizontal, 7)
-        .background(RoundedRectangle(cornerRadius: rowRadius, style: .continuous).fill(Color.white.opacity(0.07)))
+        .background(RoundedRectangle(cornerRadius: rowRadius, style: .continuous).fill(Color.white.opacity(expanded ? 0.1 : 0.07)))
+        .contentShape(RoundedRectangle(cornerRadius: rowRadius, style: .continuous))
+        .onTapGesture { withAnimation(StatusStyle.spring) { expanded.toggle() } }
         .animation(.spring(response: 0.3, dampingFraction: 0.8), value: on)
     }
 }
