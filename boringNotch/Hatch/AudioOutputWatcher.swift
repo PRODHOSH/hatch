@@ -111,6 +111,11 @@ final class AudioOutputWatcher: ObservableObject {
             return
         }
         let (symbol, title) = Self.describe(device: watchedDevice, name: name)
+        if symbol == "earpods" {
+            // Wired EarPods: same connect animation, just without a battery.
+            HatchActivityCenter.shared.showDeviceCard(name: "EarPods", device: nil, wired: true, for: 3)
+            return
+        }
         HatchActivityCenter.shared.show(
             HatchActivity(symbol: symbol, tint: .white, title: title, detail: name),
             for: 2.6
