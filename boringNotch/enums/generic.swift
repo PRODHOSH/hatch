@@ -29,6 +29,7 @@ public enum NotchViews {
     case shelf
     case stats
     case clipboard
+    case batteries
 }
 
 enum SettingsEnum {
