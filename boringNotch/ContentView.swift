@@ -312,7 +312,7 @@ struct ContentView: View {
                           BoringFaceAnimation()
                        } else if vm.notchState == .open {
                            BoringHeader()
-                               .frame(height: max(24, vm.effectiveClosedNotchHeight))
+                               .frame(width: openContentWidth, height: max(24, vm.effectiveClosedNotchHeight))
                                .opacity(gestureProgress != 0 ? 1.0 - min(abs(gestureProgress) * 0.1, 0.3) : 1.0)
                        } else {
                            Rectangle().fill(.clear).frame(width: vm.closedNotchSize.width - 20, height: vm.effectiveClosedNotchHeight)
@@ -377,8 +377,8 @@ struct ContentView: View {
                         FocusView()
                     }
                 }
-                // Fill the open notch so every tab sits centred with equal margins.
-                .frame(maxWidth: .infinity, alignment: .center)
+                // Exactly the notch's inner width, so every tab sits centred with equal margins.
+                .frame(width: openContentWidth, alignment: .center)
                 .transition(
                     .scale(scale: 0.8, anchor: .top)
                     .combined(with: .opacity)

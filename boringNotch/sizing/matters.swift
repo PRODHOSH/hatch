@@ -13,7 +13,9 @@ let downloadSneakSize: CGSize = .init(width: 65, height: 1)
 let batterySneakSize: CGSize = .init(width: 160, height: 1)
 
 let shadowPadding: CGFloat = 20
-let openNotchSize: CGSize = .init(width: 460, height: 210)
+let openNotchSize: CGSize = .init(width: 480, height: 210)
+/// Width left for the header and tabs inside the open notch, after its corner insets and margins.
+let openContentWidth: CGFloat = openNotchSize.width - 2 * (cornerRadiusInsets.opened.top + 12)
 let windowSize: CGSize = .init(width: openNotchSize.width, height: openNotchSize.height + shadowPadding)
 let cornerRadiusInsets: (opened: (top: CGFloat, bottom: CGFloat), closed: (top: CGFloat, bottom: CGFloat)) = (opened: (top: 19, bottom: 24), closed: (top: 6, bottom: 14))
 
