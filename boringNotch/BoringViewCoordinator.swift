@@ -179,15 +179,11 @@ class BoringViewCoordinator: ObservableObject {
                 if authorized {
                     await MediaKeyInterceptor.shared.start(promptIfNeeded: false)
                 } else if !firstLaunch {
-                    let granted = await XPCHelperClient.shared.ensureAccessibilityAuthorization(promptIfNeeded: true)
-                    if granted {
+                    if HatchAccessibility.isTrusted {
                         await MediaKeyInterceptor.shared.start(promptIfNeeded: false)
-                    } else if !UserDefaults.standard.bool(forKey: "hatchOpenedAccessibilityPane") {
-                        // The system prompt doesn't always appear; open the right page once.
-                        UserDefaults.standard.set(true, forKey: "hatchOpenedAccessibilityPane")
-                        if let url = URL(string: "x-apple.systempreferences:com.apple.preference.security?Privacy_Accessibility") {
-                            NSWorkspace.shared.open(url)
-                        }
+                    } else {
+                        // Ask as Hatch itself, so Hatch is what appears in the Accessibility list.
+                        HatchAccessibility.request(openSettings: false)
                     }
                 }
             }

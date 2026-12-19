@@ -495,15 +495,14 @@ struct HUD: View {
                 
                 if !accessibilityAuthorized {
                     VStack(alignment: .leading, spacing: 8) {
-                        Text("Accessibility access is required to replace the system HUD.")
+                        Text("Hatch needs Accessibility to catch the volume and brightness keys. Click Allow, choose Open System Settings in the prompt, and switch Hatch on. Then reopen Hatch.")
                             .font(.subheadline)
                             .foregroundStyle(.secondary)
+                            .fixedSize(horizontal: false, vertical: true)
 
                         HStack(spacing: 12) {
-                            Button("Request Accessibility") {
-                                XPCHelperClient.shared.requestAccessibilityAuthorization()
-                            }
-                            .buttonStyle(.borderedProminent)
+                            Button("Allow…") { HatchAccessibility.request() }
+                                .buttonStyle(.borderedProminent)
                         }
                     }
                     .padding(.top, 6)

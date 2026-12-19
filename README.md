@@ -15,21 +15,31 @@
 </p>
 
 <p align="center">
+  <img src="docs/screenshots/home.png" width="80%" alt="Home: the song that's playing, with a bar you can drag and times on both sides">
+</p>
+
+<p align="center">
+  <img src="docs/screenshots/connect.gif" width="49%" alt="AirPods connecting: the earbuds swing in with their battery">
+  <img src="docs/screenshots/two-players.png" width="49%" alt="Two players at once: Spotify and YouTube, each with its own play and pause">
   <img src="docs/screenshots/calendar.png" width="49%" alt="Calendar tab: the day's reminders and events next to a month grid">
   <img src="docs/screenshots/status.png" width="49%" alt="Status tab: battery rings, CPU graph and memory bar">
   <img src="docs/screenshots/focus.png" width="49%" alt="Focus tab: Focus or Break with one-tap lengths">
   <img src="docs/screenshots/pills.png" width="49%" alt="Closed notch: timer, AirPods battery, screenshot copied, recording">
 </p>
 
+## Why
+
+Apps that do this well, like Droppy and Alcove, cost money. The free ones I tried kept my Mac awake doing nothing. I wanted the bits I actually use every day (my music, my calendar, a focus timer, my AirPods' battery) without paying for it in money or in battery. So I built Hatch for myself, and it's free for you too.
+
 ## Features
 
 | | |
 |---|---|
-| **Now playing** | Spotify or YouTube in Chrome, with art and controls. If both play, Spotify wins until you pause it. |
+| **Now playing** | Spotify or YouTube in Chrome, with art, a bar you can drag and controls. If both are going, you get both, each with its own play/pause. One you haven't touched for two minutes steps aside. |
 | **Calendar** | The day's events and reminders beside a month grid. Tick reminders off; click one to see it in full or open it in Reminders. |
 | **Focus** | One tap starts a 5, 15, 25, 45 or 60 minute timer. The countdown sits beside the notch. |
 | **Status** | Mac and earbud battery, CPU and memory, measured only while you look. |
-| **Earphones** | AirPods or any Bluetooth buds pop in with their battery. Wired EarPods get their own animation. |
+| **Earphones** | AirPods or any Bluetooth buds swing in as a 3D model with their battery. Wired EarPods get their own animation. |
 | **Screenshot & record** | One click each. Both land on your clipboard, ready to paste. |
 | **HUDs** | Volume and brightness in the notch instead of the system overlay. |
 | **Claude Code** | See when a session is working, done, or waiting on you. |
@@ -50,15 +60,25 @@ Hatch asks only when a feature needs it. Each one is in **System Settings → Pr
 
 | Feature | Setting | What to do |
 |---|---|---|
-| Volume & brightness HUD | **Accessibility** | Click **+**, choose Hatch from Applications, switch it on, then reopen Hatch. |
+| Volume & brightness HUD | **Accessibility** | Hatch asks on first launch. Choose **Open System Settings** in the prompt, switch **Hatch** on, then reopen Hatch. |
 | Screen recording | **Screen & System Audio Recording** | Switch Hatch on. |
 | Calendar | **Calendars** and **Reminders** | Allow full access. |
 
-Accessibility lets Hatch notice the volume and brightness keys. It doesn't read what you type. If you build Hatch yourself without a paid developer account, macOS forgets these permissions on every rebuild; remove Hatch from the list and add it again.
+Accessibility lets Hatch notice the volume and brightness keys. It doesn't read what you type. Recent macOS has no **+** button on that page: an app only appears there after it asks. If Hatch isn't listed, open Settings from Hatch's menu bar icon, go to **HUDs** and click **Allow…**. If you build Hatch yourself without a paid developer account, macOS forgets these permissions on every rebuild, so switch it on again.
 
 ## Battery
 
-When nothing is happening, Hatch does nothing: **0% CPU and no wake-ups at idle** on an M5 Pro. Earphones, Spotify and Claude Code arrive as system events, stats run only while their tab is open, and timers are a single end time.
+When nothing is happening, Hatch does nothing: **0% CPU and no wake-ups at idle.**
+
+Most notch apps lose battery the same way: they poll. A timer fires every second to ask "is music playing? did earbuds connect? what's the CPU?", and each tick wakes the processor even when the answer hasn't changed. Boring Notch also had idle animations that started repeating timers and never stopped them, so the app stayed busy with the notch closed.
+
+Hatch only reacts:
+
+- **Events, not polling.** Spotify, Now Playing, audio output changes and Claude Code all tell Hatch when something changes. Between events there's nothing running.
+- **Only while you look.** CPU and memory are sampled while the Status tab is open, and stop the moment you close it.
+- **Timers are one date.** The focus timer stores when it ends. The countdown is drawn only while it's on screen.
+- **Animations stop.** The earbud model and the progress bar render while they move, then go still. The equaliser pauses with the music.
+- **Heavy work is lazy.** Bluetooth battery is read once when a device connects, not on a loop.
 
 ## Claude Code
 
