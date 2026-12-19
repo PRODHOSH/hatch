@@ -17,16 +17,17 @@ struct TabModel: Identifiable {
 
 var tabs: [TabModel] {
     var list = [TabModel(label: "Home", icon: "house.fill", view: .home)]
-    if Defaults[.boringShelf] {
-        list.append(TabModel(label: "Shelf", icon: "tray.fill", view: .shelf))
+    if Defaults[.hatchClipboard] {
+        list.append(TabModel(label: "Clipboard", icon: "doc.on.clipboard.fill", view: .clipboard))
     }
-    list.append(TabModel(label: "Clipboard", icon: "doc.on.clipboard.fill", view: .clipboard))
     list.append(TabModel(label: "Stats", icon: "chart.bar.fill", view: .stats))
+    list.append(TabModel(label: "Batteries", icon: "battery.75percent", view: .batteries))
     return list
 }
 
 struct TabSelectionView: View {
     @ObservedObject var coordinator = BoringViewCoordinator.shared
+    @Default(.hatchClipboard) private var clipboardEnabled
     @Namespace var animation
     var body: some View {
         HStack(spacing: 0) {
@@ -53,6 +54,15 @@ struct TabSelectionView: View {
             }
         }
         .clipShape(Capsule())
+        .onAppear { leaveHiddenTab() }
+        .onChange(of: clipboardEnabled) { leaveHiddenTab() }
+    }
+
+    /// If the open tab was switched off (clipboard) or removed (shelf), go home.
+    private func leaveHiddenTab() {
+        let hidden = (coordinator.currentView == .clipboard && !clipboardEnabled)
+            || (coordinator.currentView == .shelf && !HatchFeatures.shelf)
+        if hidden { coordinator.currentView = .home }
     }
 }
 

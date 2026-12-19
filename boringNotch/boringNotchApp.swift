@@ -175,7 +175,7 @@ class AppDelegate: NSObject, NSApplicationDelegate {
     private func setupDragDetectors() {
         cleanupDragDetectors()
 
-        guard Defaults[.expandedDragDetection] else { return }
+        guard HatchFeatures.shelf, Defaults[.expandedDragDetection] else { return }
 
         if Defaults[.showOnAllDisplays] {
             for screen in NSScreen.screens {
@@ -280,7 +280,12 @@ class AppDelegate: NSObject, NSApplicationDelegate {
     }
 
     func applicationDidFinishLaunching(_ notification: Notification) {
-        ClipboardManager.shared.start()
+        // Clipboard history only runs while it's switched on in Settings.
+        Task { @MainActor in
+            for await enabled in Defaults.updates(.hatchClipboard) {
+                if enabled { ClipboardManager.shared.start() } else { ClipboardManager.shared.stop() }
+            }
+        }
         AudioOutputWatcher.shared.start()
         ClaudeSessionWatcher.shared.start()
 
