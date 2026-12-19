@@ -35,7 +35,7 @@ Move the pointer to the notch to open Hatch. Tabs on the left (**Home**, **Calen
 
 <table>
 <tr>
-<td><h3>Now playing</h3>Spotify or YouTube in Chrome. Big album art, a bar you can drag to any point, time left, shuffle, and the output switcher for AirPods or speakers.</td>
+<td><h3>Now playing</h3>Spotify, Apple Music or YouTube in Chrome. Nothing on? One tap starts Spotify or Apple Music. Big album art, a bar you can drag to any point, time left, shuffle, and the output switcher for AirPods or speakers.</td>
 <td width="55%"><img src="docs/screenshots/home.png" alt="Home: Money Trees playing with big album art, a bar you can drag, shuffle and controls"></td>
 </tr>
 <tr>

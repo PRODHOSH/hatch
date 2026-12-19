@@ -298,19 +298,92 @@ private struct CompactPlayerRow: View {
     }
 }
 
+/// Nothing playing: one tap starts Spotify or Apple Music.
 private struct NothingPlaying: View {
+    private struct Source: Identifiable {
+        let id: String      // bundle id
+        let name: String
+        let script: String  // AppleScript app name
+    }
+
+    private static let sources = [
+        Source(id: "com.spotify.client", name: "Spotify", script: "Spotify"),
+        Source(id: "com.apple.Music", name: "Apple Music", script: "Music"),
+    ]
+
+    private var installed: [Source] {
+        Self.sources.filter { NSWorkspace.shared.urlForApplication(withBundleIdentifier: $0.id) != nil }
+    }
+
     var body: some View {
-        VStack(spacing: 6) {
-            Image(systemName: "music.note")
-                .font(.system(size: 20, weight: .medium))
-                .foregroundStyle(StatusStyle.secondary)
-            Text("Nothing playing")
-                .font(.system(size: 13, weight: .semibold))
-                .foregroundStyle(.white.opacity(0.8))
-            Text("Play something in Spotify or Chrome")
-                .font(.system(size: 11, weight: .medium))
-                .foregroundStyle(StatusStyle.secondary)
+        VStack(spacing: 14) {
+            VStack(spacing: 3) {
+                Text("Nothing playing")
+                    .font(.system(size: 14, weight: .semibold))
+                    .foregroundStyle(.white)
+                Text("Pick up where you left off")
+                    .font(.system(size: 11.5, weight: .medium))
+                    .foregroundStyle(StatusStyle.secondary)
+            }
+            HStack(spacing: 10) {
+                ForEach(installed) { source in
+                    PlaySourceButton(name: source.name, bundleID: source.id) {
+                        Self.play(source)
+                    }
+                }
+            }
         }
+    }
+
+    /// Opens the app (AppleScript launches it if needed) and starts playback.
+    private static func play(_ source: Source) {
+        DispatchQueue.global(qos: .userInitiated).async {
+            var error: NSDictionary?
+            NSAppleScript(source: "tell application \"\(source.script)\" to play")?.executeAndReturnError(&error)
+            if error != nil, let url = NSWorkspace.shared.urlForApplication(withBundleIdentifier: source.id) {
+                DispatchQueue.main.async { NSWorkspace.shared.openApplication(at: url, configuration: .init()) }
+            }
+        }
+    }
+}
+
+private struct PlaySourceButton: View {
+    let name: String
+    let bundleID: String
+    let action: () -> Void
+    @State private var hovering = false
+
+    var body: some View {
+        Button(action: action) {
+            HStack(spacing: 8) {
+                if let url = NSWorkspace.shared.urlForApplication(withBundleIdentifier: bundleID) {
+                    Image(nsImage: NSWorkspace.shared.icon(forFile: url.path))
+                        .resizable()
+                        .interpolation(.high)
+                        .frame(width: 26, height: 26)
+                }
+                VStack(alignment: .leading, spacing: 0) {
+                    Text("Play")
+                        .font(.system(size: 10.5, weight: .medium))
+                        .foregroundStyle(StatusStyle.secondary)
+                    Text(name)
+                        .font(.system(size: 12.5, weight: .semibold))
+                        .foregroundStyle(.white)
+                }
+                Image(systemName: "play.fill")
+                    .font(.system(size: 10, weight: .bold))
+                    .foregroundStyle(.white.opacity(0.8))
+                    .padding(.leading, 4)
+            }
+            .padding(.leading, 8)
+            .padding(.trailing, 12)
+            .padding(.vertical, 7)
+            .background(Capsule().fill(Color.white.opacity(hovering ? 0.14 : 0.08)))
+            .contentShape(Capsule())
+        }
+        .buttonStyle(PressableStyle())
+        .onHover { h in withAnimation(.smooth(duration: 0.15)) { hovering = h } }
+        .accessibilityLabel("Play \(name)")
     }
 }
 
