@@ -135,7 +135,11 @@ final class AudioOutputWatcher: ObservableObject {
             let overEar = ["headphone", "max", "wh-", "qc", "over"].contains { lower.contains($0) }
             return overEar ? "headphones" : "earbuds"
         }
-        if lower.contains("headphone") || lower.contains("earpods") { return "headphones" }
+        // Wired: the headphone jack shows up as "Headphones" on the built-in
+        // output; USB-C EarPods show up as a USB device named "EarPods".
+        if lower.contains("earpods") { return "earpods" }
+        if lower.contains("headphone") && transport == kAudioDeviceTransportTypeBuiltIn { return "earpods" }
+        if lower.contains("headphone") { return "headphones" }
         if transport == kAudioDeviceTransportTypeAirPlay { return "airplayaudio" }
         if transport == kAudioDeviceTransportTypeHDMI || transport == kAudioDeviceTransportTypeDisplayPort { return "tv" }
         if transport == kAudioDeviceTransportTypeUSB { return "hifispeaker.fill" }
@@ -162,7 +166,10 @@ final class AudioOutputWatcher: ObservableObject {
         let lower = name.lowercased()
         let transport = transportType(device)
         if lower.contains("airpods") { return ("airpodspro", "Connected") }
-        if lower.contains("headphone") || lower.contains("earpods") { return ("headphones", "Plugged in") }
+        if lower.contains("earpods") || (lower.contains("headphone") && transport == kAudioDeviceTransportTypeBuiltIn) {
+            return ("earpods", "Plugged in")
+        }
+        if lower.contains("headphone") { return ("headphones", "Plugged in") }
         if transport == kAudioDeviceTransportTypeBluetooth || transport == kAudioDeviceTransportTypeBluetoothLE {
             return ("headphones", "Connected")
         }
