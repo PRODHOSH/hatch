@@ -26,19 +26,17 @@ I made it because the polished notch apps cost money and the free one I tried dr
 
 **Clipboard (off by default).** Turn it on in Settings → Clipboard and you get a tab with the last 25 things you copied, each with a copy button. It lives in memory only, skips anything a password manager marks as secret, and stops completely when switched off.
 
-**Stats.** A CPU card with a rolling dot graph of the last minute, and a memory card with used, available, pressure and peak. It only measures while the tab is open.
+**Status.** One tab, three cards: batteries for your Mac and connected Bluetooth devices (earbuds that only report now and then show their last level), CPU with a rolling dot graph of the last half minute, and memory with used, free, pressure and peak. It only measures while the tab is open. iPhone battery isn't there: macOS gives apps no way to read it.
 
-**Batteries.** Your Mac and every connected Bluetooth device (earbuds, headphones, mice, keyboards) as a row of rings. Earbuds that report each side show left, right and case. Buds that only report now and then show their last level and when it was read. iPhone isn't there: macOS gives apps no way to read it.
+**Reminders.** What's due today plus anything overdue, the same set as Apple's Today list. Tick one off and it fills, strikes through and slides away, and the change syncs to your iPhone through Reminders.
 
-**Caffeinate.** The cup in the header keeps your Mac awake, like `caffeinate -di`, without opening Terminal. Click it again to let the Mac sleep.
-
-**Claude Code.** A pill tells you when a session starts working, needs your permission, or finishes. Setup is below.
+**HUDs.** Volume, brightness and keyboard backlight show in the notch instead of the system overlay. It needs Accessibility access once.
 
 **Calls.** While you're on a call in FaceTime (which also carries your iPhone calls), Zoom, Teams, WhatsApp, Discord or Slack, the notch shows a green pill with a running timer, and how long it lasted when you hang up.
 
 **Cleaner.** Settings → Cleaner removes an app together with the files it leaves behind in your Library, or clears big caches and logs. You review the list first, and everything goes to the Bin, never straight to deletion. Apple's apps and system folders are off limits.
 
-**Earphones.** Connect Bluetooth earbuds and the notch drops into a card with a 3D pair spinning in and the battery filling up, for any brand, not just AirPods. Want your own animation? Put a square clip with a black background at `~/.hatch/earbuds.mp4` and Hatch plays that instead. Wired EarPods and USB-C get a smaller pill. The player's last button shows where sound is going (laptop, earbuds, AirPods, TV) and switches it.
+**Earphones.** Connect Bluetooth earbuds and the notch drops into a card with a 3D pair spinning in and the battery filling up, for any brand, not just AirPods. Want your own animation? Put a square clip with a black background at `~/.hatch/earbuds.mp4` and Hatch plays that instead. Wired EarPods, through the headphone jack or USB-C, get a smaller pill with the EarPods symbol. The player's last button shows where sound is going (laptop, earbuds, AirPods, TV) and switches it.
 
 **HUDs.** Volume, brightness and keyboard backlight, drawn in the notch instead of the stock overlay.
 
