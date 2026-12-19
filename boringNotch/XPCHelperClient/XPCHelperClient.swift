@@ -163,6 +163,22 @@ final class XPCHelperClient: NSObject {
         }
     }
     
+    nonisolated func bluetoothDevicesJSON() async -> Data? {
+        do {
+            let service = await MainActor.run {
+                ensureRemoteService()
+            }
+            let result: Data? = try await service.withContinuation { service, continuation in
+                service.bluetoothDevicesJSON { data in
+                    continuation.resume(returning: data)
+                }
+            }
+            return result
+        } catch {
+            return nil
+        }
+    }
+
     nonisolated func currentKeyboardBrightness() async -> Float? {
         do {
             let service = await MainActor.run {

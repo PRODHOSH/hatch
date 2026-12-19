@@ -59,6 +59,19 @@ final class AudioOutputWatcher {
     private func announceCurrentRoute() {
         guard let name = routeName(), name != lastAnnounced else { return }
         lastAnnounced = name
+        let transport = Self.transportType(watchedDevice)
+        if transport == kAudioDeviceTransportTypeBluetooth || transport == kAudioDeviceTransportTypeBluetoothLE {
+            // Bluetooth earbuds/headphones get the full connect card with battery.
+            HatchActivityCenter.shared.showDeviceCard(name: name, device: nil)
+            Task { @MainActor in
+                let devices = await BluetoothBatteryReader.connectedDevices()
+                let match = devices.first { $0.name == name } ?? devices.first { name.contains($0.name) || $0.name.contains(name) }
+                if let match, HatchActivityCenter.shared.deviceCard?.name == name {
+                    HatchActivityCenter.shared.updateDeviceCard(device: match)
+                }
+            }
+            return
+        }
         let (symbol, title) = Self.describe(device: watchedDevice, name: name)
         HatchActivityCenter.shared.show(
             HatchActivity(symbol: symbol, tint: .white, title: title, detail: name),
