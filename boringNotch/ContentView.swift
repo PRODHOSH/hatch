@@ -351,6 +351,8 @@ struct ContentView: View {
                         ShelfView()
                     case .stats:
                         StatsView()
+                    case .clipboard:
+                        ClipboardView()
                     }
                 }
                 .transition(

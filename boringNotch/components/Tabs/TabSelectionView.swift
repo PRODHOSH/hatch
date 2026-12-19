@@ -20,6 +20,7 @@ var tabs: [TabModel] {
     if Defaults[.boringShelf] {
         list.append(TabModel(label: "Shelf", icon: "tray.fill", view: .shelf))
     }
+    list.append(TabModel(label: "Clipboard", icon: "doc.on.clipboard.fill", view: .clipboard))
     list.append(TabModel(label: "Stats", icon: "chart.bar.fill", view: .stats))
     return list
 }
