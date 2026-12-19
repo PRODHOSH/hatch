@@ -101,13 +101,13 @@ final class ClaudeSessionWatcher {
         let duration: TimeInterval
         switch event.event {
         case "working":
-            activity = HatchActivity(symbol: "asterisk", tint: claudeOrange, title: "Working", detail: project)
+            activity = HatchActivity(symbol: "asterisk", tint: claudeOrange, title: "Claude working on \(project)", detail: "Busy")
             duration = 2.5
         case "waiting":
-            activity = HatchActivity(symbol: "hand.raised.fill", tint: .yellow, title: "Needs you", detail: project)
+            activity = HatchActivity(symbol: "hand.raised.fill", tint: .yellow, title: "Claude needs you in \(project)", detail: "You")
             duration = 6
         case "done":
-            activity = HatchActivity(symbol: "checkmark.circle.fill", tint: .green, title: "Done", detail: project)
+            activity = HatchActivity(symbol: "checkmark.circle.fill", tint: .green, title: "Claude finished \(project)", detail: "Done")
             duration = 4
         default:
             return

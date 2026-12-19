@@ -79,7 +79,8 @@ final class HatchActivityCenter: ObservableObject {
     }
 }
 
-/// Left wing: icon and title. Middle: the real notch. Right wing: detail.
+/// Compact, the same length for everything: an icon left of the camera,
+/// a short word (or a tick) on the right.
 struct HatchActivityPill: View {
     let activity: HatchActivity
     let notchWidth: CGFloat
@@ -87,34 +88,38 @@ struct HatchActivityPill: View {
 
     var body: some View {
         HStack(spacing: 0) {
-            HStack(spacing: 6) {
-                Image(systemName: activity.symbol)
-                    .font(.system(size: 13, weight: .semibold))
-                    .foregroundStyle(activity.tint)
-                    .symbolEffect(.bounce, value: activity.id)
-                Text(activity.title)
-                    .font(.system(size: 12, weight: .semibold))
-                    .foregroundStyle(.white)
-                    .lineLimit(1)
-            }
-            .frame(width: HatchActivityPill.wing, alignment: .leading)
-            .padding(.leading, 4)
+            Image(systemName: activity.symbol)
+                .font(.system(size: 13, weight: .semibold))
+                .foregroundStyle(activity.tint)
+                .symbolEffect(.bounce, value: activity.id)
+                .frame(width: HatchActivityPill.wing, alignment: .leading)
+                .padding(.leading, 8)
 
             Rectangle()
                 .fill(.black)
                 .frame(width: notchWidth + 10)
 
-            Text(activity.detail)
-                .font(.system(size: 12, weight: .medium))
-                .foregroundStyle(activity.tint)
-                .lineLimit(1)
-                .truncationMode(.tail)
-                .frame(width: HatchActivityPill.wing, alignment: .trailing)
-                .padding(.trailing, 4)
+            Group {
+                if activity.detail.isEmpty {
+                    Image(systemName: "checkmark.circle.fill")
+                        .font(.system(size: 13, weight: .semibold))
+                } else {
+                    Text(activity.detail)
+                        .font(.system(size: 11.5, weight: .semibold))
+                        .lineLimit(1)
+                        .minimumScaleFactor(0.7)
+                }
+            }
+            .foregroundStyle(activity.tint)
+            .frame(width: HatchActivityPill.wing, alignment: .trailing)
+            .padding(.trailing, 4)
         }
         .frame(height: height, alignment: .center)
+        .accessibilityElement(children: .ignore)
+        .accessibilityLabel("\(activity.title) \(activity.detail)")
         .transition(.opacity.combined(with: .scale(scale: 0.96, anchor: .top)))
     }
 
-    static let wing: CGFloat = 118
+    /// One wing width for every closed-notch pill, so they all match.
+    static let wing: CGFloat = 46
 }

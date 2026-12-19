@@ -94,7 +94,7 @@ final class ScreenCaptureManager: NSObject, ObservableObject {
             } catch {
                 NSLog("Hatch: recording failed to start: \(error.localizedDescription)")
                 HatchActivityCenter.shared.show(
-                    HatchActivity(symbol: "record.circle", tint: .red, title: "Can't record", detail: "Allow Screen Recording"),
+                    HatchActivity(symbol: "record.circle", tint: .red, title: "Can't record, allow Screen Recording", detail: "Denied"),
                     for: 3
                 )
             }

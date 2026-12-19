@@ -68,6 +68,12 @@ class MusicManager: ObservableObject {
     @Published var isTransitioning: Bool = false
     private var transitionWorkItem: DispatchWorkItem?
 
+    // Hatch: when Spotify and something else (YouTube in Chrome) play at once,
+    // macOS reports whichever started last. Spotify wins while it's playing;
+    // once it pauses, the notch follows the system again.
+    private var spotifyOverride = false
+    private var spotifyObserver: NSObjectProtocol?
+
     // MARK: - Initialization
     init() {
         // Listen for changes to the default controller preference
@@ -76,6 +82,13 @@ class MusicManager: ObservableObject {
                 self?.setActiveControllerBasedOnPreference()
             }
             .store(in: &cancellables)
+
+        spotifyObserver = DistributedNotificationCenter.default().addObserver(
+            forName: NSNotification.Name("com.spotify.client.PlaybackStateChanged"), object: nil, queue: .main
+        ) { [weak self] note in
+            let playing = (note.userInfo?["Player State"] as? String) == "Playing"
+            Task { @MainActor in self?.spotifyPlaybackChanged(playing: playing) }
+        }
 
         // Initialize deprecation check asynchronously
         Task { @MainActor in
@@ -148,7 +161,20 @@ class MusicManager: ObservableObject {
         return newController
     }
 
+    @MainActor
+    private func spotifyPlaybackChanged(playing: Bool) {
+        guard Defaults[.mediaController] == .nowPlaying, !isNowPlayingDeprecated else { return }
+        if playing, !spotifyOverride, bundleIdentifier != "com.spotify.client" {
+            spotifyOverride = true
+            if let spotify = createController(for: .spotify) { setActiveController(spotify) }
+        } else if !playing, spotifyOverride {
+            spotifyOverride = false
+            setActiveControllerBasedOnPreference()
+        }
+    }
+
     private func setActiveControllerBasedOnPreference() {
+        spotifyOverride = false
         let preferredType = Defaults[.mediaController]
         print("Preferred Media Controller: \(preferredType)")
 

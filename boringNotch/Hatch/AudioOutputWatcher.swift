@@ -117,7 +117,7 @@ final class AudioOutputWatcher: ObservableObject {
             return
         }
         HatchActivityCenter.shared.show(
-            HatchActivity(symbol: symbol, tint: .white, title: title, detail: name),
+            HatchActivity(symbol: symbol, tint: .white, title: "\(title) \(name)", detail: ""),
             for: 2.6
         )
     }
