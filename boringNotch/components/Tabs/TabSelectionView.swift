@@ -20,7 +20,7 @@ var tabs: [TabModel] {
     if Defaults[.hatchClipboard] {
         list.append(TabModel(label: "Clipboard", icon: "doc.on.clipboard.fill", view: .clipboard))
     }
-    list.append(TabModel(label: "Reminders", icon: "checklist", view: .reminders))
+    list.append(TabModel(label: "Calendar", icon: "calendar", view: .reminders))
     list.append(TabModel(label: "Status", icon: "gauge.with.dots.needle.33percent", view: .stats))
     return list
 }

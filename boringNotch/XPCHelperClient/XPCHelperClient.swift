@@ -182,6 +182,17 @@ final class XPCHelperClient: NSObject {
     nonisolated func cleanerScanCaches() async -> Data? { await cleanerCall { $0.cleanerScanCaches(with: $1) } }
     nonisolated func cleanerMoveToTrash(_ paths: [String]) async -> Data? { await cleanerCall { $0.cleanerMoveToTrash(paths, with: $1) } }
 
+    nonisolated func takeScreenshot() async -> Bool {
+        do {
+            let service = await MainActor.run { ensureRemoteService() }
+            return try await service.withContinuation { service, continuation in
+                service.takeScreenshot { ok in continuation.resume(returning: ok) }
+            }
+        } catch {
+            return false
+        }
+    }
+
     nonisolated func bluetoothDevicesJSON() async -> Data? {
         do {
             let service = await MainActor.run {

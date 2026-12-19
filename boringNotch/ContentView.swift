@@ -22,6 +22,7 @@ struct ContentView: View {
     @ObservedObject var musicManager = MusicManager.shared
     @ObservedObject var batteryModel = BatteryStatusViewModel.shared
     @ObservedObject var hatchActivities = HatchActivityCenter.shared
+    @ObservedObject var capture = ScreenCaptureManager.shared
     @ObservedObject var brightnessManager = BrightnessManager.shared
     @ObservedObject var volumeManager = VolumeManager.shared
     @State private var hoverTask: Task<Void, Never>?
@@ -65,7 +66,9 @@ struct ContentView: View {
         if coordinator.expandingView.type == .battery && coordinator.expandingView.show
             && vm.notchState == .closed && Defaults[.showPowerStatusNotifications]
         {
-            chinWidth = 640
+            chinWidth = openNotchSize.width
+        } else if capture.isRecording && vm.notchState == .closed && hatchActivities.current == nil && hatchActivities.deviceCard == nil {
+            chinWidth = vm.closedNotchSize.width + 10 + 2 * (HatchActivityPill.wing + 4)
         } else if hatchActivities.deviceCard != nil && vm.notchState == .closed {
             chinWidth = vm.closedNotchSize.width + 250
         } else if hatchActivities.current != nil && vm.notchState == .closed {
@@ -292,8 +295,10 @@ struct ContentView: View {
                       } else if coordinator.sneakPeek.show && Defaults[.inlineHUD] && (coordinator.sneakPeek.type != .music) && (coordinator.sneakPeek.type != .battery) && vm.notchState == .closed {
                           InlineHUD(type: $coordinator.sneakPeek.type, value: $coordinator.sneakPeek.value, icon: $coordinator.sneakPeek.icon, hoverAnimation: $isHovering, gestureProgress: $gestureProgress)
                               .transition(.opacity)
+                      } else if let since = capture.recordingSince, vm.notchState == .closed, hatchActivities.current == nil, hatchActivities.deviceCard == nil {
+                          RecordingPill(since: since, notchWidth: vm.closedNotchSize.width, height: vm.effectiveClosedNotchHeight)
                       } else if let card = hatchActivities.deviceCard, vm.notchState == .closed {
-                          DeviceConnectCard(device: card.device, fallbackName: card.name, notchWidth: vm.closedNotchSize.width, notchHeight: vm.effectiveClosedNotchHeight)
+                          DeviceConnectCard(device: card.device, fallbackName: card.name, wired: card.wired, notchWidth: vm.closedNotchSize.width, notchHeight: vm.effectiveClosedNotchHeight)
                               .id(card.id)
                       } else if let activity = hatchActivities.current, vm.notchState == .closed {
                           HatchActivityPill(activity: activity, notchWidth: vm.closedNotchSize.width, height: vm.effectiveClosedNotchHeight)
@@ -364,7 +369,7 @@ struct ContentView: View {
                     case .clipboard:
                         ClipboardView()
                     case .reminders:
-                        RemindersView()
+                        HatchCalendarView()
                     }
                 }
                 .transition(

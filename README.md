@@ -30,6 +30,8 @@ I made it because the polished notch apps cost money and the free one I tried dr
 
 **Calendar.** A week strip on top; tap any day to see its events and reminders together. Today also lists overdue reminders. Tick one off and it fills, strikes through and slides away, synced to your iPhone through Reminders.
 
+**Screenshot and record.** Two buttons in the open notch. Screenshot brings up Apple's crosshair (drag an area, Space for a window) and copies the picture. Record captures the screen until you tap stop, shows a red timer in the notch meanwhile, saves to Movies/Hatch and copies the file so you can paste it anywhere. macOS asks for Screen Recording once.
+
 **HUDs.** Volume, brightness and keyboard backlight show in the notch instead of the system overlay. It needs Accessibility access once.
 
 **Cleaner.** Settings → Cleaner removes an app together with the files it leaves behind in your Library, or clears big caches and logs. You review the list first, and everything goes to the Bin, never straight to deletion. Apple's apps and system folders are off limits.
