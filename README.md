@@ -26,9 +26,9 @@ I made it because the polished notch apps cost money and the free one I tried dr
 
 **Clipboard (off by default).** Turn it on in Settings → Clipboard and you get a tab with the last 25 things you copied, each with a copy button. It lives in memory only, skips anything a password manager marks as secret, and stops completely when switched off.
 
-**Status.** One tab, three cards: batteries for your Mac and connected Bluetooth devices (earbuds that only report now and then show their last level), CPU with a rolling dot graph of the last half minute, and memory with used, free, pressure and peak. It only measures while the tab is open. iPhone battery isn't there: macOS gives apps no way to read it.
+**Status.** One tab, three small cards: battery for your Mac and the one Bluetooth device you have connected (earbuds that only report now and then show their last level), CPU with a rolling dot graph of the last half minute, and memory with used, free, pressure and peak. It only measures while the tab is open. iPhone battery isn't there: macOS gives apps no way to read it.
 
-**Reminders.** What's due today plus anything overdue, the same set as Apple's Today list. Tick one off and it fills, strikes through and slides away, and the change syncs to your iPhone through Reminders.
+**Calendar.** A week strip on top; tap any day to see its events and reminders together. Today also lists overdue reminders. Tick one off and it fills, strikes through and slides away, synced to your iPhone through Reminders.
 
 **HUDs.** Volume, brightness and keyboard backlight show in the notch instead of the system overlay. It needs Accessibility access once.
 
