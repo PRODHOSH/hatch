@@ -15,7 +15,11 @@
 </p>
 
 <p align="center">
-  <img src="docs/screenshots/home.png" width="80%" alt="Home: the song that's playing, with a bar you can drag and times on both sides">
+  <img src="docs/screenshots/home.png" width="80%" alt="Home: Money Trees playing, big album art, a bar you can drag, shuffle and controls">
+</p>
+
+<p align="center">
+  <img src="docs/screenshots/hud.png" width="80%" alt="Volume and brightness beside the notch: icon, name and a slim level bar">
 </p>
 
 <p align="center">
@@ -35,13 +39,13 @@ Apps that do this well, like Droppy and Alcove, cost money. The free ones I trie
 
 | | |
 |---|---|
-| **Now playing** | Spotify or YouTube in Chrome, with art, a bar you can drag and controls. If both are going, you get both, each with its own play/pause. One you haven't touched for two minutes steps aside. |
+| **Now playing** | Spotify or YouTube in Chrome, with big album art, a bar you can drag, shuffle and controls. If both are going, you get both, each with its own play/pause. One you haven't touched for two minutes steps aside. |
 | **Calendar** | The day's events and reminders beside a month grid. Tick reminders off; click one to see it in full or open it in Reminders. |
 | **Focus** | One tap starts a 5, 15, 25, 45 or 60 minute timer. The countdown sits beside the notch. |
 | **Status** | Mac and earbud battery, CPU and memory, measured only while you look. |
 | **Earphones** | AirPods or any Bluetooth buds swing in as a 3D model with their battery. Wired EarPods get their own animation. |
 | **Screenshot & record** | One click each. Both land on your clipboard, ready to paste. |
-| **HUDs** | Volume and brightness in the notch instead of the system overlay. |
+| **HUDs** | Volume and brightness as a slim bar beside the notch instead of the system overlay. |
 | **Claude Code** | See when a session is working, done, or waiting on you. |
 | **Cleaner** | Remove an app with its leftovers, or clear caches. Everything goes to the Bin. |
 

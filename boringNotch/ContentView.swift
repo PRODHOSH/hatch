@@ -61,10 +61,17 @@ struct ContentView: View {
         )
     }
 
+    private var showsHUDPill: Bool {
+        coordinator.sneakPeek.show && coordinator.sneakPeek.type != .music
+            && coordinator.sneakPeek.type != .battery && vm.notchState == .closed
+    }
+
     private var computedChinWidth: CGFloat {
         var chinWidth: CGFloat = vm.closedNotchSize.width
 
-        if coordinator.expandingView.type == .battery && coordinator.expandingView.show
+        if showsHUDPill {
+            chinWidth = HatchHUDPill.width(notch: vm.closedNotchSize.width)
+        } else if coordinator.expandingView.type == .battery && coordinator.expandingView.show
             && vm.notchState == .closed && Defaults[.showPowerStatusNotifications]
         {
             chinWidth = openNotchSize.width
@@ -293,8 +300,9 @@ struct ContentView: View {
                             .frame(width: 76, alignment: .trailing)
                         }
                         .frame(height: vm.effectiveClosedNotchHeight, alignment: .center)
-                      } else if coordinator.sneakPeek.show && Defaults[.inlineHUD] && (coordinator.sneakPeek.type != .music) && (coordinator.sneakPeek.type != .battery) && vm.notchState == .closed {
-                          InlineHUD(type: $coordinator.sneakPeek.type, value: $coordinator.sneakPeek.value, icon: $coordinator.sneakPeek.icon, hoverAnimation: $isHovering, gestureProgress: $gestureProgress)
+                      } else if showsHUDPill {
+                          HatchHUDPill(type: coordinator.sneakPeek.type, value: coordinator.sneakPeek.value, icon: coordinator.sneakPeek.icon,
+                                       notchWidth: vm.closedNotchSize.width, height: vm.effectiveClosedNotchHeight)
                               .transition(.opacity)
                       } else if let since = capture.recordingSince, vm.notchState == .closed, hatchActivities.current == nil, hatchActivities.deviceCard == nil {
                           RecordingPill(since: since, notchWidth: vm.closedNotchSize.width, height: vm.effectiveClosedNotchHeight)
@@ -319,7 +327,7 @@ struct ContentView: View {
                        }
 
                       if coordinator.sneakPeek.show {
-                          if (coordinator.sneakPeek.type != .music) && (coordinator.sneakPeek.type != .battery) && !Defaults[.inlineHUD] && vm.notchState == .closed {
+                          if false {  // Hatch: HUDs use HatchHUDPill beside the notch
                               SystemEventIndicatorModifier(
                                   eventType: $coordinator.sneakPeek.type,
                                   value: $coordinator.sneakPeek.value,

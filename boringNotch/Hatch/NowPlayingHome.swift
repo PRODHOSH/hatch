@@ -27,6 +27,7 @@ struct PlayerSnapshot: Equatable {
     var elapsed: Double
     var duration: Double
     var stamp: Date             // when `elapsed` was true
+    var shuffled = false
 
     func position(at date: Date) -> Double {
         guard duration > 0 else { return 0 }
@@ -37,6 +38,7 @@ struct PlayerSnapshot: Equatable {
     static func == (a: PlayerSnapshot, b: PlayerSnapshot) -> Bool {
         a.id == b.id && a.title == b.title && a.artist == b.artist && a.isPlaying == b.isPlaying
             && Int(a.elapsed) == Int(b.elapsed) && a.duration == b.duration && (a.art === b.art)
+            && a.shuffled == b.shuffled
     }
 }
 
@@ -97,7 +99,8 @@ final class HatchPlayers: ObservableObject {
         if music.isPlaying { systemLastPlaying = Date() }
         let snap = PlayerSnapshot(id: id, title: music.songTitle, artist: music.artistName, art: music.albumArt,
                                   isPlaying: music.isPlaying, elapsed: music.elapsedTime,
-                                  duration: music.songDuration, stamp: music.timestampDate)
+                                  duration: music.songDuration, stamp: music.timestampDate,
+                                  shuffled: music.isShuffled)
         if snap != system { system = snap }
         if !snap.isPlaying { scheduleExpiry() }
     }
@@ -123,7 +126,8 @@ final class HatchPlayers: ObservableObject {
         let art = s.artwork.flatMap(NSImage.init(data:)) ?? spotify?.art
         let snap = PlayerSnapshot(id: Self.spotifyID, title: s.title, artist: s.artist, art: art,
                                   isPlaying: s.isPlaying, elapsed: s.currentTime,
-                                  duration: s.duration, stamp: s.lastUpdated)
+                                  duration: s.duration, stamp: s.lastUpdated,
+                                  shuffled: s.isShuffled)
         if snap != spotify { spotify = snap }
         if !snap.isPlaying { scheduleExpiry() }
     }
@@ -149,6 +153,7 @@ final class HatchPlayers: ObservableObject {
     func toggle(_ p: PlayerSnapshot) { route(p) { await $0.togglePlay() } system: { $0.togglePlay() } }
     func next(_ p: PlayerSnapshot) { route(p) { await $0.nextTrack() } system: { $0.nextTrack() } }
     func previous(_ p: PlayerSnapshot) { route(p) { await $0.previousTrack() } system: { $0.previousTrack() } }
+    func shuffle(_ p: PlayerSnapshot) { route(p) { await $0.toggleShuffle() } system: { $0.toggleShuffle() } }
     func seek(_ p: PlayerSnapshot, to t: Double) { route(p) { await $0.seek(to: t) } system: { $0.seek(to: t) } }
 
     private func route(_ p: PlayerSnapshot,
@@ -196,44 +201,54 @@ struct HatchHomeView: View {
     }
 }
 
+/// One source: big artwork on the left, everything else beside it, the
+/// whole block centred in the notch.
 private struct FullPlayer: View {
     let player: PlayerSnapshot
     let albumArtNamespace: Namespace.ID
     @ObservedObject private var players = HatchPlayers.shared
 
     var body: some View {
-        VStack(spacing: 12) {
-            HStack(spacing: 12) {
-                Artwork(image: player.art, appID: player.id, size: 58, radius: 13)
-                    .matchedGeometryEffect(id: "albumArt", in: albumArtNamespace)
-                VStack(alignment: .leading, spacing: 2) {
-                    Text(player.title)
-                        .font(.system(size: 15, weight: .semibold))
-                        .foregroundStyle(.white)
-                        .lineLimit(1)
-                    Text(player.artist)
-                        .font(.system(size: 12.5, weight: .medium))
-                        .foregroundStyle(StatusStyle.secondary)
-                        .lineLimit(1)
-                }
-                Spacer(minLength: 8)
-                Equalizer(playing: player.isPlaying)
-            }
+        HStack(alignment: .center, spacing: 16) {
+            Artwork(image: player.art, appID: player.id, size: 112, radius: 20)
+                .matchedGeometryEffect(id: "albumArt", in: albumArtNamespace)
+                .scaleEffect(player.isPlaying ? 1 : 0.94)
+                .shadow(color: .black.opacity(0.5), radius: 10, y: 4)
+                .animation(.spring(response: 0.45, dampingFraction: 0.75), value: player.isPlaying)
 
-            Scrubber(player: player)
-
-            ZStack {
-                HStack(spacing: 36) {
-                    TransportButton(symbol: "backward.fill", size: 17) { players.previous(player) }
-                    TransportButton(symbol: player.isPlaying ? "pause.fill" : "play.fill", size: 26) { players.toggle(player) }
-                    TransportButton(symbol: "forward.fill", size: 17) { players.next(player) }
+            VStack(alignment: .leading, spacing: 10) {
+                HStack(alignment: .center, spacing: 8) {
+                    VStack(alignment: .leading, spacing: 2) {
+                        Text(player.title)
+                            .font(.system(size: 16, weight: .semibold))
+                            .foregroundStyle(.white)
+                            .lineLimit(1)
+                        Text(player.artist)
+                            .font(.system(size: 13, weight: .medium))
+                            .foregroundStyle(StatusStyle.secondary)
+                            .lineLimit(1)
+                    }
+                    Spacer(minLength: 6)
+                    Equalizer(playing: player.isPlaying)
                 }
-                HStack {
-                    Spacer()
-                    AudioOutputButton()
+
+                Scrubber(player: player)
+
+                HStack(spacing: 0) {
+                    TransportButton(symbol: "shuffle", size: 13, tint: player.shuffled ? .green : StatusStyle.secondary) { players.shuffle(player) }
+                    Spacer(minLength: 0)
+                    TransportButton(symbol: "backward.fill", size: 16) { players.previous(player) }
+                    Spacer(minLength: 0)
+                    TransportButton(symbol: player.isPlaying ? "pause.fill" : "play.fill", size: 24) { players.toggle(player) }
+                    Spacer(minLength: 0)
+                    TransportButton(symbol: "forward.fill", size: 16) { players.next(player) }
+                    Spacer(minLength: 0)
+                    AudioOutputButton(size: 14)
                 }
             }
+            .frame(maxWidth: .infinity)
         }
+        .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .center)
     }
 }
 
@@ -332,16 +347,17 @@ private struct Artwork: View {
             if let icon = Self.icon(appID) {
                 Image(nsImage: icon)
                     .resizable()
-                    .frame(width: size * 0.36, height: size * 0.36)
-                    .shadow(color: .black.opacity(0.4), radius: 2, y: 1)
-                    .offset(x: size * 0.1, y: size * 0.1)
+                    .interpolation(.high)
+                    .frame(width: max(18, size * 0.26), height: max(18, size * 0.26))
+                    .shadow(color: .black.opacity(0.45), radius: 3, y: 1)
+                    .offset(x: size * 0.06, y: size * 0.06)
             }
         }
         .frame(width: size, height: size)
     }
 }
 
-/// Elapsed on the left, remaining on the right, a bar you can drag to seek.
+/// A bar you can drag to seek, elapsed and remaining underneath.
 private struct Scrubber: View {
     let player: PlayerSnapshot
     @ObservedObject private var players = HatchPlayers.shared
@@ -350,11 +366,9 @@ private struct Scrubber: View {
 
     var body: some View {
         TimelineView(.periodic(from: .now, by: 1)) { ctx in
-            let pos = player.position(at: ctx.date)
-            let fraction = dragFraction ?? (player.duration > 0 ? pos / player.duration : 0)
-            HStack(spacing: 10) {
-                Text(Self.time(dragFraction.map { $0 * player.duration } ?? pos))
-                    .frame(width: 36, alignment: .leading)
+            let pos = dragFraction.map { $0 * player.duration } ?? player.position(at: ctx.date)
+            let fraction = player.duration > 0 ? pos / player.duration : 0
+            VStack(spacing: 4) {
                 GeometryReader { geo in
                     ProgressLine(fraction: fraction, height: hovering || dragFraction != nil ? 7 : 5)
                         .frame(maxHeight: .infinity)
@@ -366,14 +380,17 @@ private struct Scrubber: View {
                                 dragFraction = nil
                             })
                 }
-                .frame(height: 14)
+                .frame(height: 9)
                 .onHover { h in withAnimation(.smooth(duration: 0.2)) { hovering = h } }
-                Text("-" + Self.time(max(0, player.duration - (dragFraction.map { $0 * player.duration } ?? pos))))
-                    .frame(width: 40, alignment: .trailing)
+                HStack {
+                    Text(Self.time(pos))
+                    Spacer()
+                    Text("-" + Self.time(max(0, player.duration - pos)))
+                }
+                .font(.system(size: 10, weight: .medium))
+                .monospacedDigit()
+                .foregroundStyle(StatusStyle.secondary)
             }
-            .font(.system(size: 10.5, weight: .medium))
-            .monospacedDigit()
-            .foregroundStyle(StatusStyle.secondary)
         }
     }
 
@@ -404,13 +421,14 @@ private struct ProgressLine: View {
 private struct TransportButton: View {
     let symbol: String
     let size: CGFloat
+    var tint: Color = .white
     let action: () -> Void
 
     var body: some View {
         Button(action: action) {
             Image(systemName: symbol)
                 .font(.system(size: size, weight: .semibold))
-                .foregroundStyle(.white)
+                .foregroundStyle(tint)
                 .contentTransition(.symbolEffect(.replace))
                 .frame(width: size * 1.8, height: size * 1.6)
                 .contentShape(Rectangle())

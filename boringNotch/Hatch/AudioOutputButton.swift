@@ -12,6 +12,7 @@ struct AudioOutputButton: View {
     @ObservedObject private var audio = AudioOutputWatcher.shared
     @State private var outputs: [AudioOutputWatcher.Output] = []
     @State private var hovering = false
+    var size: CGFloat = 17
 
     var body: some View {
         Menu {
@@ -24,11 +25,11 @@ struct AudioOutputButton: View {
             }
         } label: {
             Image(systemName: audio.currentSymbol)
-                .font(.system(size: 17, weight: .medium))
+                .font(.system(size: size, weight: .medium))
                 .foregroundStyle(.white.opacity(hovering ? 1 : 0.85))
                 .contentTransition(.symbolEffect(.replace.downUp))
                 .animation(.spring(response: 0.35, dampingFraction: 0.75), value: audio.currentSymbol)
-                .frame(width: 40, height: 40)
+                .frame(width: size * 2.2, height: size * 2.2)
                 .background(Circle().fill(Color.white.opacity(hovering ? 0.1 : 0)))
                 .contentShape(Circle())
         }
