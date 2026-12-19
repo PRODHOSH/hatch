@@ -12,8 +12,18 @@ import Foundation
 import SwiftUI
 
 @MainActor
-final class AudioOutputWatcher {
+final class AudioOutputWatcher: ObservableObject {
     static let shared = AudioOutputWatcher()
+
+    /// Where sound is going right now, for the output button in the player.
+    @Published private(set) var currentName: String = ""
+    @Published private(set) var currentSymbol: String = "laptopcomputer"
+
+    struct Output: Identifiable, Hashable {
+        let id: AudioDeviceID
+        let name: String
+        let symbol: String
+    }
 
     private var watchedDevice: AudioDeviceID = 0
     private var started = false
@@ -38,11 +48,38 @@ final class AudioOutputWatcher {
         AudioObjectAddPropertyListenerBlock(AudioObjectID(kAudioObjectSystemObject), &address, queue, defaultDeviceListener)
         watch(device: Self.defaultOutputDevice())
         lastAnnounced = routeName() // remember the starting route, don't announce it
+        publishRoute()
     }
 
     private func defaultDeviceChanged() {
         watch(device: Self.defaultOutputDevice())
+        publishRoute()
         announceCurrentRoute()
+    }
+
+    private func publishRoute() {
+        let name = routeName() ?? ""
+        let symbol = Self.symbol(device: watchedDevice, name: name)
+        if name != currentName { currentName = name }
+        if symbol != currentSymbol { currentSymbol = symbol }
+    }
+
+    /// Every device that can play sound, for the output menu.
+    func outputs() -> [Output] {
+        Self.allDevices().compactMap { id in
+            guard Self.hasOutputStreams(id), let name = Self.deviceName(id) else { return nil }
+            let shown = Self.dataSourceName(id) ?? name
+            return Output(id: id, name: shown, symbol: Self.symbol(device: id, name: shown))
+        }
+    }
+
+    var currentOutputID: AudioDeviceID { watchedDevice }
+
+    /// Make a device the system output, same as picking it in Control Center.
+    func select(_ output: Output) {
+        var id = output.id
+        var address = Self.address(kAudioHardwarePropertyDefaultOutputDevice, scope: kAudioObjectPropertyScopeGlobal)
+        AudioObjectSetPropertyData(AudioObjectID(kAudioObjectSystemObject), &address, 0, nil, UInt32(MemoryLayout<AudioDeviceID>.size), &id)
     }
 
     /// The headphone jack doesn't add a device; it flips the built-in output's data source.
@@ -57,6 +94,7 @@ final class AudioOutputWatcher {
     }
 
     private func announceCurrentRoute() {
+        publishRoute()
         guard let name = routeName(), name != lastAnnounced else { return }
         lastAnnounced = name
         let transport = Self.transportType(watchedDevice)
@@ -86,6 +124,39 @@ final class AudioOutputWatcher {
     }
 
     // MARK: - CoreAudio helpers
+
+    static func symbol(device: AudioDeviceID, name: String) -> String {
+        let lower = name.lowercased()
+        let transport = transportType(device)
+        if lower.contains("airpods max") { return "airpodsmax" }
+        if lower.contains("airpods pro") { return "airpodspro" }
+        if lower.contains("airpods") { return "airpods" }
+        if transport == kAudioDeviceTransportTypeBluetooth || transport == kAudioDeviceTransportTypeBluetoothLE {
+            let overEar = ["headphone", "max", "wh-", "qc", "over"].contains { lower.contains($0) }
+            return overEar ? "headphones" : "earbuds"
+        }
+        if lower.contains("headphone") || lower.contains("earpods") { return "headphones" }
+        if transport == kAudioDeviceTransportTypeAirPlay { return "airplayaudio" }
+        if transport == kAudioDeviceTransportTypeHDMI || transport == kAudioDeviceTransportTypeDisplayPort { return "tv" }
+        if transport == kAudioDeviceTransportTypeUSB { return "hifispeaker.fill" }
+        if transport == kAudioDeviceTransportTypeBuiltIn { return "laptopcomputer" }
+        return "speaker.wave.2.fill"
+    }
+
+    private static func allDevices() -> [AudioDeviceID] {
+        var address = address(kAudioHardwarePropertyDevices, scope: kAudioObjectPropertyScopeGlobal)
+        var size: UInt32 = 0
+        guard AudioObjectGetPropertyDataSize(AudioObjectID(kAudioObjectSystemObject), &address, 0, nil, &size) == noErr else { return [] }
+        var ids = [AudioDeviceID](repeating: 0, count: Int(size) / MemoryLayout<AudioDeviceID>.size)
+        guard AudioObjectGetPropertyData(AudioObjectID(kAudioObjectSystemObject), &address, 0, nil, &size, &ids) == noErr else { return [] }
+        return ids
+    }
+
+    private static func hasOutputStreams(_ device: AudioDeviceID) -> Bool {
+        var address = address(kAudioDevicePropertyStreams, scope: kAudioDevicePropertyScopeOutput)
+        var size: UInt32 = 0
+        return AudioObjectGetPropertyDataSize(device, &address, 0, nil, &size) == noErr && size > 0
+    }
 
     private static func describe(device: AudioDeviceID, name: String) -> (String, String) {
         let lower = name.lowercased()
