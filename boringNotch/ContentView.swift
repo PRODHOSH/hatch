@@ -23,6 +23,7 @@ struct ContentView: View {
     @ObservedObject var batteryModel = BatteryStatusViewModel.shared
     @ObservedObject var hatchActivities = HatchActivityCenter.shared
     @ObservedObject var capture = ScreenCaptureManager.shared
+    @ObservedObject var focus = FocusManager.shared
     @ObservedObject var brightnessManager = BrightnessManager.shared
     @ObservedObject var volumeManager = VolumeManager.shared
     @State private var hoverTask: Task<Void, Never>?
@@ -71,7 +72,7 @@ struct ContentView: View {
             chinWidth = vm.closedNotchSize.width + 10 + 2 * (HatchActivityPill.wing + 4)
         } else if hatchActivities.deviceCard != nil && vm.notchState == .closed {
             chinWidth = vm.closedNotchSize.width + 250
-        } else if hatchActivities.current != nil && vm.notchState == .closed {
+        } else if (hatchActivities.current != nil || focus.isActive) && vm.notchState == .closed {
             chinWidth = vm.closedNotchSize.width + 10 + 2 * (HatchActivityPill.wing + 4)
         } else if (!coordinator.expandingView.show || coordinator.expandingView.type == .music)
             && vm.notchState == .closed && (musicManager.isPlaying || !musicManager.isPlayerIdle)
@@ -302,6 +303,8 @@ struct ContentView: View {
                               .id(card.id)
                       } else if let activity = hatchActivities.current, vm.notchState == .closed {
                           HatchActivityPill(activity: activity, notchWidth: vm.closedNotchSize.width, height: vm.effectiveClosedNotchHeight)
+                      } else if focus.isActive, vm.notchState == .closed {
+                          FocusPill(notchWidth: vm.closedNotchSize.width, height: vm.effectiveClosedNotchHeight)
                       } else if (!coordinator.expandingView.show || coordinator.expandingView.type == .music) && vm.notchState == .closed && (musicManager.isPlaying || !musicManager.isPlayerIdle) && coordinator.musicLiveActivityEnabled && !vm.hideOnClosed {
                           MusicLiveActivity()
                               .frame(alignment: .center)
@@ -370,8 +373,12 @@ struct ContentView: View {
                         ClipboardView()
                     case .reminders:
                         HatchCalendarView()
+                    case .focus:
+                        FocusView()
                     }
                 }
+                // Fill the open notch so every tab sits centred with equal margins.
+                .frame(maxWidth: .infinity, alignment: .center)
                 .transition(
                     .scale(scale: 0.8, anchor: .top)
                     .combined(with: .opacity)

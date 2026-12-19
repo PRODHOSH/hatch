@@ -33,7 +33,8 @@ struct StatsView: View {
             CPUCard(stats: stats)
             MemoryCard(stats: stats)
         }
-        .padding(.horizontal, 12)
+        .frame(maxWidth: .infinity)
+        .padding(.horizontal, 2)
         .padding(.top, 2)
         .padding(.bottom, 4)
         .onAppear { StatsManager.shared.start() }
@@ -228,7 +229,11 @@ private struct CPUCard: View {
             AreaHistory(values: stats.cpuHistory, tint: StatusStyle.cpu)
                 .frame(height: 24)
             Spacer(minLength: 8)
-            Caption(text: "Peak \(percent(stats.cpuPeak)) · Avg \(percent(stats.cpuAverage))")
+            HStack(spacing: 4) {
+                Caption(text: "Peak \(percent(stats.cpuPeak))")
+                Spacer(minLength: 0)
+                Caption(text: "Avg \(percent(stats.cpuAverage))")
+            }
         }
     }
 }
