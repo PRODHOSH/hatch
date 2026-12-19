@@ -15,6 +15,10 @@
 </p>
 
 <p align="center">
+  <img src="docs/screenshots/demo.gif" width="80%" alt="Hatch in use: Money Trees on Home, Calendar, Focus, Status, EarPods and Realme buds connecting, and the Sound HUD">
+</p>
+
+<p align="center">
   <img src="docs/screenshots/home.png" width="80%" alt="Home: Money Trees playing, big album art, a bar you can drag, shuffle and controls">
 </p>
 
