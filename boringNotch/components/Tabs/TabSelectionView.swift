@@ -5,6 +5,7 @@
 //  Created by Hugo Persson on 2024-08-25.
 //
 
+import Defaults
 import SwiftUI
 
 struct TabModel: Identifiable {
@@ -14,11 +15,14 @@ struct TabModel: Identifiable {
     let view: NotchViews
 }
 
-let tabs = [
-    TabModel(label: "Home", icon: "house.fill", view: .home),
-    TabModel(label: "Shelf", icon: "tray.fill", view: .shelf),
-    TabModel(label: "Stats", icon: "chart.bar.fill", view: .stats)
-]
+var tabs: [TabModel] {
+    var list = [TabModel(label: "Home", icon: "house.fill", view: .home)]
+    if Defaults[.boringShelf] {
+        list.append(TabModel(label: "Shelf", icon: "tray.fill", view: .shelf))
+    }
+    list.append(TabModel(label: "Stats", icon: "chart.bar.fill", view: .stats))
+    return list
+}
 
 struct TabSelectionView: View {
     @ObservedObject var coordinator = BoringViewCoordinator.shared
