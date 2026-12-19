@@ -71,7 +71,7 @@ struct ContentView: View {
         } else if capture.isRecording && vm.notchState == .closed && hatchActivities.current == nil && hatchActivities.deviceCard == nil {
             chinWidth = vm.closedNotchSize.width + 10 + 2 * (HatchActivityPill.wing + 4)
         } else if hatchActivities.deviceCard != nil && vm.notchState == .closed {
-            chinWidth = vm.closedNotchSize.width + 250
+            chinWidth = vm.closedNotchSize.width + 10 + 2 * (HatchActivityPill.wing + 4)
         } else if (hatchActivities.current != nil || focus.isActive) && vm.notchState == .closed {
             chinWidth = vm.closedNotchSize.width + 10 + 2 * (HatchActivityPill.wing + 4)
         } else if (!coordinator.expandingView.show || coordinator.expandingView.type == .music)
@@ -299,7 +299,7 @@ struct ContentView: View {
                       } else if let since = capture.recordingSince, vm.notchState == .closed, hatchActivities.current == nil, hatchActivities.deviceCard == nil {
                           RecordingPill(since: since, notchWidth: vm.closedNotchSize.width, height: vm.effectiveClosedNotchHeight)
                       } else if let card = hatchActivities.deviceCard, vm.notchState == .closed {
-                          DeviceConnectCard(device: card.device, fallbackName: card.name, wired: card.wired, notchWidth: vm.closedNotchSize.width, notchHeight: vm.effectiveClosedNotchHeight)
+                          DeviceConnectPill(device: card.device, wired: card.wired, notchWidth: vm.closedNotchSize.width, height: vm.effectiveClosedNotchHeight)
                               .id(card.id)
                       } else if let activity = hatchActivities.current, vm.notchState == .closed {
                           HatchActivityPill(activity: activity, notchWidth: vm.closedNotchSize.width, height: vm.effectiveClosedNotchHeight)
