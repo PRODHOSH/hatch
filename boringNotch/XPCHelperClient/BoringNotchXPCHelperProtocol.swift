@@ -30,5 +30,8 @@ import Foundation
     func cleanerScanLeftovers(_ appPath: String, with reply: @escaping (Data?) -> Void)
     func cleanerScanCaches(with reply: @escaping (Data?) -> Void)
     func cleanerMoveToTrash(_ paths: [String], with reply: @escaping (Data?) -> Void)
+
+    // Hatch: interactive screenshot straight to the clipboard (Apple's crosshair).
+    func takeScreenshot(with reply: @escaping (Bool) -> Void)
 }
 
