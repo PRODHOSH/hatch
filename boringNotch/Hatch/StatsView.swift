@@ -2,25 +2,34 @@
 //  StatsView.swift
 //  Hatch
 //
-//  The Stats tab: a CPU card with a rolling dot-matrix history and a
-//  memory card with used / available dot bars. Samples only while open.
+//  The Status tab: batteries, CPU and memory as three equal cards. Each
+//  card has the same shape: a small header, one large number, one visual,
+//  one quiet caption. Black surface, even margins, corners concentric with
+//  the notch, system colors, numeric transitions, short motion that honours
+//  Reduce Motion. Samples only while the tab is open.
 //
 
 import SwiftUI
 
-private enum StatsPalette {
-    static let cpu = Color(red: 0.48, green: 0.47, blue: 0.98)
-    static let ram = Color(red: 0.38, green: 0.88, blue: 0.70)
-    static let dotOff = Color.white.opacity(0.075)
+enum StatusStyle {
+    static let gap: CGFloat = 8
+    static let radius: CGFloat = 18              // concentric with the open notch corners
+    static let inset: CGFloat = 14
     static let card = Color.white.opacity(0.06)
-    static let label = Color.white.opacity(0.55)
+    static let track = Color.white.opacity(0.1)
+    static let dotOff = Color.white.opacity(0.08)
+    static let secondary = Color.white.opacity(0.5)
+    static let cpu = Color.indigo
+    static let ram = Color.mint
+    static let spring = Animation.spring(response: 0.42, dampingFraction: 0.86)
 }
 
 struct StatsView: View {
     @ObservedObject private var stats = StatsManager.shared
 
     var body: some View {
-        HStack(spacing: 10) {
+        HStack(spacing: StatusStyle.gap) {
+            BatteriesCard()
             CPUCard(stats: stats)
             MemoryCard(stats: stats)
         }
@@ -34,77 +43,76 @@ struct StatsView: View {
 
 // MARK: - Shared pieces
 
-private struct Card<Content: View>: View {
+struct StatusCard<Content: View>: View {
+    var index = 0
     @ViewBuilder let content: Content
+    @Environment(\.accessibilityReduceMotion) private var reduceMotion
     @State private var shown = false
 
     var body: some View {
         VStack(alignment: .leading, spacing: 0) { content }
-            .padding(.horizontal, 14)
-            .padding(.vertical, 10)
+            .padding(StatusStyle.inset)
             .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .topLeading)
-            .background(RoundedRectangle(cornerRadius: 16, style: .continuous).fill(StatsPalette.card))
-            .scaleEffect(shown ? 1 : 0.96)
+            .background(RoundedRectangle(cornerRadius: StatusStyle.radius, style: .continuous).fill(StatusStyle.card))
             .opacity(shown ? 1 : 0)
-            .onAppear { withAnimation(.spring(response: 0.45, dampingFraction: 0.85)) { shown = true } }
+            .offset(y: shown || reduceMotion ? 0 : 6)
+            .onAppear {
+                withAnimation(reduceMotion ? .easeOut(duration: 0.15) : StatusStyle.spring.delay(Double(index) * 0.04)) { shown = true }
+            }
     }
 }
 
-private struct CardHeader: View {
+struct StatusHeader: View {
     let symbol: String
     let title: String
     let tint: Color
-    let status: String
+    var trailing: String = ""
 
     var body: some View {
-        HStack(spacing: 6) {
+        HStack(spacing: 5) {
             Image(systemName: symbol)
-                .font(.system(size: 12, weight: .semibold))
+                .font(.system(size: 11, weight: .semibold))
                 .foregroundStyle(tint)
             Text(title)
-                .font(.system(size: 13, weight: .semibold))
-                .foregroundStyle(tint)
+                .font(.system(size: 12, weight: .semibold))
+                .foregroundStyle(.white.opacity(0.7))
             Spacer(minLength: 4)
-            Text(status)
-                .font(.system(size: 11, weight: .medium))
-                .foregroundStyle(StatsPalette.label)
-                .contentTransition(.opacity)
-                .animation(.smooth, value: status)
+            if !trailing.isEmpty {
+                Text(trailing)
+                    .font(.system(size: 10.5, weight: .medium))
+                    .foregroundStyle(StatusStyle.secondary)
+                    .lineLimit(1)
+            }
         }
     }
 }
 
-private struct BigPercent: View {
-    let value: Double
+private struct BigNumber: View {
+    let value: Double   // 0...1
 
     var body: some View {
-        HStack(alignment: .firstTextBaseline, spacing: 2) {
+        HStack(alignment: .firstTextBaseline, spacing: 1) {
             Text("\(Int((value * 100).rounded()))")
                 .font(.system(size: 30, weight: .semibold, design: .rounded))
                 .monospacedDigit()
                 .contentTransition(.numericText(value: value))
-                .animation(.spring(response: 0.4, dampingFraction: 0.85), value: value)
+                .animation(StatusStyle.spring, value: value)
             Text("%")
                 .font(.system(size: 15, weight: .semibold, design: .rounded))
-                .foregroundStyle(StatsPalette.label)
+                .foregroundStyle(StatusStyle.secondary)
         }
         .foregroundStyle(.white)
     }
 }
 
-private struct KeyValue: View {
-    let key: String
-    let value: String
-
+private struct Caption: View {
+    let text: String
     var body: some View {
-        HStack(spacing: 4) {
-            Text(key).foregroundStyle(StatsPalette.label)
-            Text(value)
-                .foregroundStyle(.white.opacity(0.9))
-                .monospacedDigit()
-                .contentTransition(.numericText())
-        }
-        .font(.system(size: 11, weight: .semibold))
+        Text(text)
+            .font(.system(size: 11, weight: .medium))
+            .monospacedDigit()
+            .foregroundStyle(StatusStyle.secondary)
+            .lineLimit(1)
     }
 }
 
@@ -112,7 +120,97 @@ private func percent(_ v: Double) -> String { "\(Int((v * 100).rounded()))%" }
 
 private func gigabytes(_ bytes: Double) -> String {
     let gb = bytes / 1_073_741_824
-    return gb >= 10 ? String(format: "%.0f GB", gb) : String(format: "%.1f GB", gb)
+    return gb >= 10 ? String(format: "%.0f", gb) : String(format: "%.1f", gb)
+}
+
+// MARK: - Batteries
+
+private struct BatteriesCard: View {
+    @ObservedObject private var battery = BatteryStatusViewModel.shared
+    @State private var devices: [BluetoothBattery] = []
+    @State private var refreshTask: Task<Void, Never>?
+
+    /// Only things with a battery (wired EarPods never show up here).
+    private var shown: [BluetoothBattery] { Array(devices.filter { $0.level != nil }.prefix(2)) }
+
+    var body: some View {
+        StatusCard(index: 0) {
+            StatusHeader(symbol: "battery.100percent", title: "Batteries", tint: .green)
+            Spacer(minLength: 8)
+            HStack(spacing: 0) {
+                StatusRing(symbol: "macbook", level: Int(battery.levelBattery.rounded()), charging: battery.isCharging)
+                    .frame(maxWidth: .infinity)
+                ForEach(shown) { d in
+                    StatusRing(symbol: d.symbol, level: d.level, charging: false, stale: d.isStale)
+                        .frame(maxWidth: .infinity)
+                        .transition(.opacity.combined(with: .scale(scale: 0.9)))
+                }
+            }
+            Spacer(minLength: 0)
+        }
+        .onAppear(perform: startRefresh)
+        .onDisappear { refreshTask?.cancel(); refreshTask = nil }
+    }
+
+    /// Bluetooth levels change slowly: once on open, then once a minute while visible.
+    private func startRefresh() {
+        refreshTask?.cancel()
+        refreshTask = Task { @MainActor in
+            while !Task.isCancelled {
+                let found = await BluetoothBatteryReader.connectedDevices()
+                if found != devices { withAnimation(StatusStyle.spring) { devices = found } }
+                try? await Task.sleep(for: .seconds(60))
+            }
+        }
+    }
+}
+
+private struct StatusRing: View {
+    let symbol: String
+    let level: Int?
+    let charging: Bool
+    var stale = false
+
+    @State private var fill: Double = 0
+    private let size: CGFloat = 56
+    private let line: CGFloat = 5.5
+
+    private var tint: Color {
+        guard let level else { return .gray }
+        return charging || level > 20 ? .green : .red
+    }
+
+    var body: some View {
+        VStack(spacing: 7) {
+            ZStack {
+                Circle().stroke(StatusStyle.track, lineWidth: line)
+                Circle()
+                    .trim(from: 0, to: fill)
+                    .stroke(tint.opacity(stale ? 0.45 : 1), style: StrokeStyle(lineWidth: line, lineCap: .round))
+                    .rotationEffect(.degrees(-90))
+                Image(systemName: symbol)
+                    .font(.system(size: 20, weight: .medium))
+                    .foregroundStyle(.white.opacity(stale ? 0.5 : 1))
+            }
+            .frame(width: size, height: size)
+            HStack(spacing: 2) {
+                if charging {
+                    Image(systemName: "bolt.fill")
+                        .font(.system(size: 9, weight: .bold))
+                        .foregroundStyle(.green)
+                        .transition(.scale.combined(with: .opacity))
+                }
+                Text(level.map { "\($0)%" } ?? "–")
+                    .font(.system(size: 14, weight: .semibold, design: .rounded))
+                    .monospacedDigit()
+                    .foregroundStyle(.white.opacity(stale ? 0.5 : 1))
+                    .contentTransition(.numericText())
+            }
+            .animation(StatusStyle.spring, value: charging)
+        }
+        .onAppear { withAnimation(.spring(response: 0.9, dampingFraction: 0.9).delay(0.05)) { fill = Double(level ?? 0) / 100 } }
+        .onChange(of: level) { _, new in withAnimation(StatusStyle.spring) { fill = Double(new ?? 0) / 100 } }
+    }
 }
 
 // MARK: - CPU
@@ -120,66 +218,73 @@ private func gigabytes(_ bytes: Double) -> String {
 private struct CPUCard: View {
     @ObservedObject var stats: StatsManager
 
-    private var status: String {
-        switch stats.cpu {
-        case ..<0.5: return "Normal"
-        case ..<0.8: return "Busy"
-        default: return "Heavy"
-        }
-    }
-
     var body: some View {
-        Card {
-            CardHeader(symbol: "cpu.fill", title: "CPU", tint: StatsPalette.cpu, status: status)
-            HStack(alignment: .center) {
-                BigPercent(value: stats.cpu)
-                Spacer(minLength: 6)
-                VStack(alignment: .trailing, spacing: 2) {
-                    KeyValue(key: "Idle", value: percent(1 - stats.cpu))
-                    KeyValue(key: "Low", value: percent(stats.cpuLow))
-                }
-            }
-            .padding(.top, 2)
-            Spacer(minLength: 4)
-            DotHistory(values: stats.cpuHistory, tint: StatsPalette.cpu)
-                .frame(height: 40)
+        StatusCard(index: 1) {
+            StatusHeader(symbol: "cpu.fill", title: "CPU", tint: StatusStyle.cpu)
+            BigNumber(value: stats.cpu)
+                .padding(.top, 4)
             Spacer(minLength: 6)
-            HStack {
-                KeyValue(key: "Peak", value: percent(stats.cpuPeak))
-                Spacer()
-                KeyValue(key: "Avg", value: percent(stats.cpuAverage))
-            }
+            AreaHistory(values: stats.cpuHistory, tint: StatusStyle.cpu)
+                .frame(height: 28)
+            Spacer(minLength: 8)
+            Caption(text: "Peak \(percent(stats.cpuPeak))  ·  Avg \(percent(stats.cpuAverage))")
         }
     }
 }
 
-/// One column per sample, newest on the right in white, filled from the bottom.
-private struct DotHistory: View {
+/// A soft area chart of the last samples, newest on the right, with a dot on the latest point.
+private struct AreaHistory: View {
     let values: [Double]
     let tint: Color
-    private let columns = StatsManager.historyLength
-    private let rows = 6
+    private let length = StatsManager.historyLength
 
     var body: some View {
         Canvas { context, size in
-            let gap: CGFloat = 2.5
-            let w = (size.width - gap * CGFloat(columns - 1)) / CGFloat(columns)
-            let h = (size.height - gap * CGFloat(rows - 1)) / CGFloat(rows)
-            // Right-align the history so it scrolls in from the right.
-            let padded = Array(repeating: -1.0, count: max(0, columns - values.count)) + values.suffix(columns)
-            for (c, value) in padded.enumerated() {
-                let lit = value < 0 ? 0 : max(value > 0.005 ? 1 : 0, Int((value * Double(rows)).rounded(.up)))
-                let isNewest = c == columns - 1 && value >= 0
-                for r in 0..<rows {
-                    let rect = CGRect(x: CGFloat(c) * (w + gap),
-                                      y: size.height - CGFloat(r + 1) * h - CGFloat(r) * gap,
-                                      width: w, height: h)
-                    let on = r < lit
-                    let color: Color = on ? (isNewest ? .white : tint) : StatsPalette.dotOff
-                    context.fill(Path(roundedRect: rect, cornerRadius: min(w, h) * 0.35), with: .color(color))
-                }
+            let recent = Array(values.suffix(length))
+            guard recent.count >= 2 else {
+                var base = Path(); base.move(to: CGPoint(x: 0, y: size.height)); base.addLine(to: CGPoint(x: size.width, y: size.height))
+                context.stroke(base, with: .color(StatusStyle.track), lineWidth: 1)
+                return
             }
+            // Faint full-width baseline so a short history still reads as a chart.
+            var base = Path()
+            base.move(to: CGPoint(x: 0, y: size.height - 0.5)); base.addLine(to: CGPoint(x: size.width, y: size.height - 0.5))
+            context.stroke(base, with: .color(StatusStyle.track), lineWidth: 1)
+            // Scale to at least 25% so a quiet Mac still draws a calm, visible line.
+            let top = max(recent.max() ?? 0, 0.25)
+            let width = size.width - 3   // room for the dot on the newest point
+            let step = width / CGFloat(length - 1)
+            let startX = width - step * CGFloat(recent.count - 1)
+            let points = recent.enumerated().map { i, v in
+                CGPoint(x: startX + CGFloat(i) * step, y: size.height - CGFloat(v / top) * (size.height - 3) - 1.5)
+            }
+            let line = smoothPath(points)
+            var area = line
+            area.addLine(to: CGPoint(x: points.last!.x, y: size.height))
+            area.addLine(to: CGPoint(x: points.first!.x, y: size.height))
+            area.closeSubpath()
+            context.fill(area, with: .linearGradient(Gradient(colors: [tint.opacity(0.35), tint.opacity(0)]),
+                                                     startPoint: .zero, endPoint: CGPoint(x: 0, y: size.height)))
+            context.stroke(line, with: .color(tint), style: StrokeStyle(lineWidth: 1.6, lineCap: .round, lineJoin: .round))
+            let last = points.last!
+            context.fill(Path(ellipseIn: CGRect(x: last.x - 2.5, y: last.y - 2.5, width: 5, height: 5)), with: .color(.white))
         }
+        .animation(StatusStyle.spring, value: values)
+    }
+
+    /// Catmull-Rom style smoothing so the line flows instead of zig-zagging.
+    private func smoothPath(_ p: [CGPoint]) -> Path {
+        var path = Path()
+        path.move(to: p[0])
+        for i in 0..<(p.count - 1) {
+            let p0 = i > 0 ? p[i - 1] : p[i]
+            let p1 = p[i], p2 = p[i + 1]
+            let p3 = i + 2 < p.count ? p[i + 2] : p2
+            let c1 = CGPoint(x: p1.x + (p2.x - p0.x) / 6, y: p1.y + (p2.y - p0.y) / 6)
+            let c2 = CGPoint(x: p2.x - (p3.x - p1.x) / 6, y: p2.y - (p3.y - p1.y) / 6)
+            path.addCurve(to: p2, control1: c1, control2: c2)
+        }
+        return path
     }
 }
 
@@ -188,60 +293,42 @@ private struct DotHistory: View {
 private struct MemoryCard: View {
     @ObservedObject var stats: StatsManager
 
-    var body: some View {
-        Card {
-            CardHeader(symbol: "memorychip.fill", title: "RAM", tint: StatsPalette.ram,
-                       status: "\(stats.pressure.rawValue) pressure")
-            HStack(alignment: .lastTextBaseline) {
-                BigPercent(value: stats.ram)
-                Spacer(minLength: 6)
-                KeyValue(key: "Total", value: gigabytes(stats.ramTotal))
-            }
-            Spacer(minLength: 2)
-            VStack(alignment: .leading, spacing: 3) {
-                HStack {
-                    Text("Used").foregroundStyle(StatsPalette.label)
-                    Spacer()
-                    Text(gigabytes(stats.ramUsed)).foregroundStyle(.white.opacity(0.9)).monospacedDigit()
-                }
-                .font(.system(size: 11, weight: .semibold))
-                DotBar(fraction: stats.ram, tint: StatsPalette.ram)
-                HStack {
-                    Text("Available").foregroundStyle(StatsPalette.label)
-                    Spacer()
-                    Text(gigabytes(stats.ramTotal - stats.ramUsed)).foregroundStyle(.white.opacity(0.9)).monospacedDigit()
-                }
-                .font(.system(size: 11, weight: .semibold))
-                .padding(.top, 1)
-                DotBar(fraction: 1 - stats.ram, tint: StatsPalette.ram)
-            }
-            Spacer(minLength: 6)
-            HStack {
-                KeyValue(key: "Peak", value: percent(stats.ramPeak))
-                Spacer()
-                Text("Unified")
-                    .font(.system(size: 11, weight: .semibold))
-                    .foregroundStyle(StatsPalette.label)
-            }
+    private var pressureNote: (String, Color)? {
+        switch stats.pressure {
+        case .normal: return nil
+        case .elevated: return ("Elevated", .yellow)
+        case .critical: return ("Critical", .red)
         }
     }
-}
-
-/// A row of pill segments; lit ones animate in one after another.
-private struct DotBar: View {
-    let fraction: Double
-    let tint: Color
-    private let count = 24
 
     var body: some View {
-        let lit = Int((min(max(fraction, 0), 1) * Double(count)).rounded())
-        HStack(spacing: 3) {
-            ForEach(0..<count, id: \.self) { i in
-                RoundedRectangle(cornerRadius: 2, style: .continuous)
-                    .fill(i < lit ? tint : StatsPalette.dotOff)
-                    .animation(.smooth(duration: 0.3).delay(Double(i) * 0.012), value: lit)
+        StatusCard(index: 2) {
+            StatusHeader(symbol: "memorychip.fill", title: "Memory", tint: StatusStyle.ram)
+            BigNumber(value: stats.ram)
+                .padding(.top, 4)
+            Spacer(minLength: 6)
+            GeometryReader { geo in
+                ZStack(alignment: .leading) {
+                    Capsule().fill(StatusStyle.track)
+                    Capsule()
+                        .fill(pressureNote?.1 ?? StatusStyle.ram)
+                        .frame(width: max(6, geo.size.width * min(max(stats.ram, 0), 1)))
+                        .animation(StatusStyle.spring, value: stats.ram)
+                }
+            }
+            .frame(height: 6)
+            Spacer(minLength: 8)
+            HStack(spacing: 6) {
+                Caption(text: "\(gigabytes(stats.ramUsed)) of \(gigabytes(stats.ramTotal)) GB")
+                Spacer(minLength: 0)
+                if let (note, color) = pressureNote {
+                    HStack(spacing: 4) {
+                        Circle().fill(color).frame(width: 6, height: 6)
+                        Text(note).font(.system(size: 11, weight: .medium)).foregroundStyle(color)
+                    }
+                    .transition(.opacity)
+                }
             }
         }
-        .frame(height: 7)
     }
 }
